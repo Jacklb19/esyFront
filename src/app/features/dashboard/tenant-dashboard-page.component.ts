@@ -6,9 +6,11 @@ import { AuthStateService } from '../../core/auth/auth-state.service';
 import { Contract } from '../../core/models/contract.model';
 import { Maintenance } from '../../core/models/maintenance.model';
 import { Payment } from '../../core/models/payment.model';
+import { Property } from '../../core/models/property.model';
 import { ContractsApiService } from '../../core/services/contracts-api.service';
 import { MaintenanceApiService } from '../../core/services/maintenance-api.service';
 import { PaymentsApiService } from '../../core/services/payments-api.service';
+import { PropertiesApiService } from '../../core/services/properties-api.service';
 import { RentalApplicationsApiService } from '../../core/services/rental-applications-api.service';
 import { mapApiError } from '../../shared/utils/api-error.mapper';
 
@@ -24,6 +26,7 @@ export class TenantDashboardPageComponent implements OnInit {
   private readonly contractsApi = inject(ContractsApiService);
   private readonly paymentsApi = inject(PaymentsApiService);
   private readonly maintenanceApi = inject(MaintenanceApiService);
+  private readonly propertiesApi = inject(PropertiesApiService);
   private readonly applicationsApi = inject(RentalApplicationsApiService);
 
   loading = true;
@@ -31,9 +34,16 @@ export class TenantDashboardPageComponent implements OnInit {
 
   tenantName = '';
   activeContract: Contract | null = null;
+  activeProperty: Property | null = null;
+  propertyImageUrl: string | null = null;
   upcomingPayments: Payment[] = [];
   maintenanceRequestsCount = 0;
   pendingApplicationsCount = 0;
+  
+  complianceRate = 100;
+  onTimeCount = 0;
+  lateCount = 0;
+  donutOffset = 0;
 
   ngOnInit(): void {
     this.loadDashboard();
@@ -85,7 +95,30 @@ export class TenantDashboardPageComponent implements OnInit {
           this.maintenanceRequestsCount = maintenance.filter(
             (m) => m.status === 'OPEN' || m.status === 'IN_PROGRESS'
           ).length;
+
+          // Compute payment stats
+          this.onTimeCount = payments.filter((p) => p.status === 'ON_TIME').length;
+          this.lateCount = payments.filter((p) => p.status === 'LATE').length;
+          const totalPayments = payments.length;
+          if (totalPayments > 0) {
+            this.complianceRate = Math.round((this.onTimeCount / totalPayments) * 100);
+          } else {
+            this.complianceRate = 100;
+          }
+          this.donutOffset = 440 - Math.round(440 * (this.complianceRate / 100));
+
           this.loading = false;
+
+          // Fetch property details for the image
+          if (this.activeContract) {
+            this.propertiesApi.getProperty(this.activeContract.propertyId).subscribe({
+              next: (property) => {
+                this.activeProperty = property;
+                const img = property.attachments?.find((a) => a.type === 'PROPERTY_IMAGE');
+                this.propertyImageUrl = img ? img.url : null;
+              }
+            });
+          }
         },
         error: (error) => {
           this.loading = false;

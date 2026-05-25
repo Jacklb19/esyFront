@@ -1,5 +1,6 @@
 import { Component, OnInit, inject } from '@angular/core';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
+import { forkJoin } from 'rxjs';
 import {
   FormBuilder,
   ReactiveFormsModule,
@@ -12,6 +13,7 @@ import {
   PropertyUpdateRequest
 } from '../../core/models/property.model';
 import { PropertiesApiService } from '../../core/services/properties-api.service';
+import { FilesApiService } from '../../core/services/files-api.service';
 import { AuthStateService } from '../../core/auth/auth-state.service';
 import { PropertyImagesUploaderComponent } from './property-images-uploader.component';
 import { FieldErrorComponent } from '../../shared/components/field-error.component';
@@ -37,8 +39,10 @@ export class PropertyFormPageComponent implements OnInit {
   private readonly route = inject(ActivatedRoute);
   private readonly router = inject(Router);
   private readonly propertiesApi = inject(PropertiesApiService);
+  private readonly filesApi = inject(FilesApiService);
   private readonly authState = inject(AuthStateService);
   private readonly fb = inject(FormBuilder);
+
 
   propertyId: number | null = null;
   isEditMode = false;
@@ -46,6 +50,7 @@ export class PropertyFormPageComponent implements OnInit {
   saving = false;
   errorMessage = '';
   uploadedImageUrls: string[] = [];
+  selectedFiles: File[] = [];
   readonlyTypeLabel = '';
 
   readonly propertyTypes: { value: PropertyType; label: string }[] = [
@@ -168,8 +173,31 @@ export class PropertyFormPageComponent implements OnInit {
 
     this.propertiesApi.createProperty(createPayload).subscribe({
       next: (property) => {
-        this.saving = false;
-        this.router.navigate(['/properties', property.id]);
+        if (this.selectedFiles.length > 0) {
+          const uploads = this.selectedFiles.map((file) =>
+            this.filesApi.upload({
+              file,
+              type: 'PROPERTY_IMAGE',
+              propertyId: property.id
+            })
+          );
+          forkJoin(uploads).subscribe({
+            next: () => {
+              this.saving = false;
+              this.router.navigate(['/properties', property.id]);
+            },
+            error: (err) => {
+              this.saving = false;
+              this.errorMessage = 'Propiedad creada, pero hubo un error al subir algunas imágenes.';
+              setTimeout(() => {
+                this.router.navigate(['/properties', property.id]);
+              }, 2000);
+            }
+          });
+        } else {
+          this.saving = false;
+          this.router.navigate(['/properties', property.id]);
+        }
       },
       error: (error) => {
         this.saving = false;
@@ -188,5 +216,9 @@ export class PropertyFormPageComponent implements OnInit {
 
   onImagesUpdated(urls: string[]): void {
     this.uploadedImageUrls = urls;
+  }
+
+  onFilesSelected(files: File[]): void {
+    this.selectedFiles = files;
   }
 }

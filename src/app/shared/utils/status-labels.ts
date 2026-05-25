@@ -1,8 +1,16 @@
 import { ContractStatus } from '../../core/models/contract.model';
-import { MaintenanceStatus, MaintenanceUrgency } from '../../core/models/maintenance.model';
+import { MaintenanceCategory, MaintenanceStatus, MaintenanceUrgency } from '../../core/models/maintenance.model';
 import { PaymentStatus } from '../../core/models/payment.model';
 import { PropertyStatus, PropertyType } from '../../core/models/property.model';
 import { RentalApplicationStatus } from '../../core/models/rental-application.model';
+import { UserRole } from '../../core/models/user-role.model';
+
+const USER_ROLE_LABELS: Record<UserRole, string> = {
+  ADMIN: 'Administrador',
+  OWNER: 'Propietario',
+  TENANT: 'Inquilino'
+};
+
 
 const PROPERTY_TYPE_LABELS: Record<PropertyType, string> = {
   HOUSE: 'Casa',
@@ -47,6 +55,15 @@ const URGENCY_LABELS: Record<MaintenanceUrgency, string> = {
   HIGH: 'Alta'
 };
 
+const MAINTENANCE_CATEGORY_LABELS: Record<MaintenanceCategory, string> = {
+  ELECTRICAL: 'Electricidad',
+  PLUMBING: 'Plomería',
+  CLEANING: 'Limpieza',
+  STRUCTURAL: 'Estructural',
+  PAINTING: 'Pintura',
+  OTHER: 'Otro'
+};
+
 export function propertyTypeLabel(type: PropertyType): string {
   return PROPERTY_TYPE_LABELS[type] ?? type;
 }
@@ -69,6 +86,10 @@ export function maintenanceStatusLabel(status: MaintenanceStatus): string {
 
 export function urgencyLabel(urgency: MaintenanceUrgency): string {
   return URGENCY_LABELS[urgency] ?? urgency;
+}
+
+export function maintenanceCategoryLabel(category: MaintenanceCategory): string {
+  return MAINTENANCE_CATEGORY_LABELS[category] ?? category;
 }
 
 export function rentalApplicationStatusLabel(status: RentalApplicationStatus): string {
@@ -139,3 +160,8 @@ export function maintenanceStatusClass(status: MaintenanceStatus): string {
       return '';
   }
 }
+
+export function userRoleLabel(role: UserRole): string {
+  return USER_ROLE_LABELS[role] ?? role;
+}
+

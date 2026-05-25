@@ -16,6 +16,7 @@ import {
 import { MAX_LENGTH } from '../../shared/validation/validation.constants';
 import { EsyValidators, matchFieldsValidator } from '../../shared/validation/esy-validators';
 import { mapApiError } from '../../shared/utils/api-error.mapper';
+import { userRoleLabel } from '../../shared/utils/status-labels';
 
 @Component({
   selector: 'app-register-page',
@@ -31,6 +32,11 @@ export class RegisterPageComponent {
 
   readonly assets = FIGMA_ASSETS;
   readonly roles: UserRole[] = ['TENANT', 'OWNER'];
+
+  roleLabel(role: UserRole): string {
+    return userRoleLabel(role);
+  }
+
 
   loading = false;
   errorMessage = '';

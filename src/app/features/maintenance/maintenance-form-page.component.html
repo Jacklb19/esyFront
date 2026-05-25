@@ -32,7 +32,7 @@
       <label for="category">Categoría</label>
       <select id="category" name="category" required [(ngModel)]="category" [disabled]="saving">
         @for (cat of categories; track cat) {
-          <option [value]="cat">{{ cat }}</option>
+          <option [value]="cat">{{ getCategoryLabel(cat) }}</option>
         }
       </select>
     </div>
@@ -41,7 +41,7 @@
       <label for="urgency">Urgencia</label>
       <select id="urgency" name="urgency" required [(ngModel)]="urgency" [disabled]="saving">
         @for (level of urgencies; track level) {
-          <option [value]="level">{{ level }}</option>
+          <option [value]="level">{{ getUrgencyLabel(level) }}</option>
         }
       </select>
     </div>

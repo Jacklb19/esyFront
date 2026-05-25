@@ -8,6 +8,9 @@
       }
     </div>
     <div class="header-actions" style="display: flex; gap: 0.5rem; flex-wrap: wrap">
+      <button type="button" class="btn-secondary" (click)="exportContractToPDF()">
+        Descargar contrato (PDF)
+      </button>
       @if (canRegisterPaymentOnContract) {
         <a class="btn-primary" [routerLink]="['/payments/new']" [queryParams]="{ contractId: contract?.id }">
           + Registrar pago
@@ -36,7 +39,13 @@
       <section class="detail-card">
         <h3 class="font-serif">Property details</h3>
         <div class="property-preview-row">
-          <div class="property-cell__thumb" aria-hidden="true"></div>
+          <div class="property-cell__thumb" aria-hidden="true" style="display: flex; align-items: center; justify-content: center; overflow: hidden;">
+            @if (propertyImageUrl) {
+              <img [src]="propertyImageUrl" alt="" style="width: 100%; height: 100%; object-fit: cover;" />
+            } @else {
+              <span style="font-size: 1.3rem; color: var(--esy-text-soft, #9a9088);">⌂</span>
+            }
+          </div>
           <div>
             <strong>{{ contract.propertyAddress || 'Property #' + contract.propertyId }}</strong>
             <p class="property-cell__sub">Tenant: {{ contract.tenantName }}</p>
@@ -94,6 +103,73 @@
         }
       </section>
     </div>
+
+    <!-- Seccion de Vista Previa del Documento de Contrato Real -->
+    <section class="panel-card" style="margin-top: 1.5rem">
+      <div class="preview-header">
+        <h3 class="font-serif">Documento del Contrato</h3>
+        <button type="button" class="btn-secondary btn-sm" (click)="exportContractToPDF()">
+          Descargar contrato (PDF)
+        </button>
+      </div>
+
+      <div class="contract-paper-preview">
+        <h4 class="contract-paper-title">CONTRATO DE ARRENDAMIENTO DE VIVIENDA URBANA</h4>
+        
+        <section class="contract-paper-section">
+          <h5>1. PARTES CONTRATANTES</h5>
+          <div class="contract-meta-grid">
+            <div><strong>Arrendador (Propietario):</strong> {{ authState.getCurrentUser()?.fullName || 'Propietario esyRent' }}</div>
+            <div><strong>Arrendatario (Inquilino):</strong> {{ contract.tenantName }}</div>
+            <div class="full-width"><strong>Dirección del Inmueble:</strong> {{ contract.propertyAddress || 'Propiedad #' + contract.propertyId }}</div>
+          </div>
+        </section>
+
+        <section class="contract-paper-section">
+          <h5>2. CONDICIONES ECONÓMICAS Y PLAZOS</h5>
+          <div class="contract-meta-grid">
+            <div><strong>Fecha de inicio:</strong> {{ contract.startDate }}</div>
+            <div><strong>Duración:</strong> {{ contract.durationMonths }} meses</div>
+            <div><strong>Renta mensual:</strong> {{ contract.monthlyRentAmount | number }} {{ contract.monthlyRentCurrency }}</div>
+            <div><strong>Día de corte de pago:</strong> Día {{ contract.cutoffDay }} de cada mes</div>
+            <div class="full-width"><strong>Depósito de garantía:</strong> {{ contract.depositAmount | number }} {{ contract.depositCurrency }}</div>
+          </div>
+        </section>
+
+        <section class="contract-paper-section">
+          <h5>3. CLÁUSULAS DEL CONTRATO</h5>
+          <p><strong>Primera. Objeto del Contrato:</strong> El Arrendador entrega en arrendamiento al Arrendatario el uso y goce del inmueble, destinado exclusivamente a vivienda familiar.</p>
+          <p><strong>Segunda. Pago del Canon:</strong> El Arrendatario se obliga a pagar al Arrendador de forma anticipada dentro de los primeros {{ contract.cutoffDay }} días calendario de cada período mensual.</p>
+          <p><strong>Tercera. Depósito:</strong> El depósito de garantía de {{ contract.depositAmount | number }} {{ contract.depositCurrency }} se destinará exclusivamente a asegurar la conservación del inmueble y el cumplimiento de las deudas del Arrendatario.</p>
+          <p><strong>Cuarta. Vigencia y Prórroga:</strong> La vigencia pactada es de {{ contract.durationMonths }} meses con renovación automática si ninguna de las partes notifica terminación con 3 meses de antelación.</p>
+        </section>
+
+        <section class="contract-paper-section signatures-preview">
+          <h5>4. FIRMAS DIGITALES</h5>
+          <div class="signatures-preview-grid">
+            <div class="signature-box-preview">
+              <div class="signature-box-label">Por el Arrendador</div>
+              <div class="signature-display-owner">
+                {{ authState.getCurrentUser()?.fullName || 'Propietario esyRent' }}
+              </div>
+              <div class="signature-box-footer">Firmado digitalmente con esyRent</div>
+            </div>
+            <div class="signature-box-preview">
+              <div class="signature-box-label">Por el Arrendatario</div>
+              <div class="signature-display-tenant">
+                @if (tenantSignature) {
+                  <img [src]="tenantSignature" alt="Firma del Inquilino" class="sig-img" />
+                } @else {
+                  <div class="cursive-signature">{{ contract.tenantName }}</div>
+                  <span class="standard-sig-note">Firma digital esyRent</span>
+                }
+              </div>
+              <div class="signature-box-footer">Firmado digitalmente con esyRent</div>
+            </div>
+          </div>
+        </section>
+      </div>
+    </section>
 
     @if (files.length > 0) {
       <section class="panel-card" style="margin-top: 1.5rem">

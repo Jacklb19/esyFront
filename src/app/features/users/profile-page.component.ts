@@ -13,6 +13,8 @@ import {
 } from '../../shared/validation/input-sanitizer';
 import { MAX_LENGTH } from '../../shared/validation/validation.constants';
 import { EsyValidators } from '../../shared/validation/esy-validators';
+import { userRoleLabel } from '../../shared/utils/status-labels';
+
 
 @Component({
   selector: 'app-profile-page',
@@ -63,7 +65,7 @@ export class ProfilePageComponent implements OnInit {
     role: string;
   }): void {
     this.form.patchValue({
-      role: user.role,
+      role: userRoleLabel(user.role as any),
       fullName: user.fullName,
       email: user.email,
       phone: user.phone ?? ''

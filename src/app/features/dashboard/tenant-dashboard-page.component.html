@@ -1,9 +1,9 @@
 <div class="portal-page tenant-dashboard">
   @if (loading) {
-    <div class="loading-state">Loading your rental summary…</div>
+    <div class="loading-state">Cargando el resumen de tu arriendo…</div>
   } @else if (errorMessage) {
     <div class="alert alert-error">{{ errorMessage }}</div>
-    <button type="button" class="btn-secondary" (click)="loadDashboard()">Retry</button>
+    <button type="button" class="btn-secondary" (click)="loadDashboard()">Reintentar</button>
   } @else {
     <div class="welcome-section">
       <div class="welcome-text">
@@ -42,34 +42,47 @@
         <h3 class="stat-value">{{ pendingApplicationsCount }}</h3>
       </article>
       <article class="stat-card">
-        <p class="stat-label">Maintenance requests</p>
+        <p class="stat-label">Solicitudes de mantenimiento</p>
         <h3 class="stat-value">{{ maintenanceRequestsCount }}</h3>
       </article>
       <article class="stat-card">
-        <p class="stat-label">Upcoming payments</p>
+        <p class="stat-label">Próximos pagos</p>
         <h3 class="stat-value">{{ upcomingPayments.length }}</h3>
       </article>
     </div>
 
     <div class="dashboard-grid">
-      <section class="panel-card dashboard-card">
-        <h3 class="font-serif">Active contract</h3>
+      <section class="panel-card dashboard-card contract-card">
+        <h3 class="font-serif">Contrato activo</h3>
         @if (!activeContract) {
-          <div class="empty-state">You do not have an active contract.</div>
+          <div class="empty-state">No tienes un contrato activo.</div>
         } @else {
-          <div class="contract-info">
-            <h4>{{ activeContract.propertyAddress ?? 'Property #' + activeContract.propertyId }}</h4>
-            <p class="property-address">{{ activeContract.tenantName }}</p>
-            <div class="contract-details">
-              <div>
-                <span class="detail-label">Contract ends</span>
-                <span class="detail-value">{{ formatDate(activeContract.endDate) }}</span>
+          <div class="contract-property-card">
+            <div class="contract-property-banner">
+              @if (propertyImageUrl) {
+                <img [src]="propertyImageUrl" alt="Imagen de la propiedad" class="contract-property-img" />
+              } @else {
+                <div class="contract-property-placeholder">
+                  <span class="placeholder-icon">⌂</span>
+                </div>
+              }
+              <div class="contract-property-overlay">
+                <span class="status-badge status-active">Activo</span>
               </div>
-              <div>
-                <span class="detail-label">Monthly rent</span>
-                <span class="detail-value">{{
-                  formatMoney(activeContract.monthlyRentAmount, activeContract.monthlyRentCurrency)
-                }}</span>
+            </div>
+            <div class="contract-property-body">
+              <h4>{{ activeContract.propertyAddress ?? 'Propiedad #' + activeContract.propertyId }}</h4>
+              <div class="contract-details">
+                <div>
+                  <span class="detail-label">Vence el</span>
+                  <span class="detail-value">{{ formatDate(activeContract.endDate) }}</span>
+                </div>
+                <div>
+                  <span class="detail-label">Alquiler mensual</span>
+                  <span class="detail-value">{{
+                    formatMoney(activeContract.monthlyRentAmount, activeContract.monthlyRentCurrency)
+                  }}</span>
+                </div>
               </div>
             </div>
           </div>
@@ -77,9 +90,9 @@
       </section>
 
       <section class="panel-card dashboard-card">
-        <h3 class="font-serif">Upcoming payments</h3>
+        <h3 class="font-serif">Próximos pagos</h3>
         @if (upcomingPayments.length === 0) {
-          <div class="empty-state">No pending payments.</div>
+          <div class="empty-state">Sin pagos pendientes.</div>
         } @else {
           <div class="payments-list">
             @for (payment of upcomingPayments; track payment.id) {
@@ -95,8 +108,88 @@
             }
           </div>
         }
-        <a routerLink="/payments" class="btn-secondary payments-link">View all payments</a>
+        <a routerLink="/payments" class="btn-secondary payments-link">Ver todos los pagos</a>
       </section>
     </div>
+
+    @if (activeContract) {
+      <div class="statistics-section panel-card" style="margin: 1.5rem 1.5rem 2rem; padding: 1.5rem;">
+        <h3 class="font-serif" style="margin-top: 0; margin-bottom: 1.25rem;">Estadísticas de Arriendo</h3>
+        <div class="stats-visual-grid">
+          <!-- Card 1: Expenses breakdown (SVG Bar chart) -->
+          <div class="chart-container">
+            <h4>Distribución Mensual de Gastos (Estimado)</h4>
+            <div class="chart-wrapper">
+              <svg viewBox="0 0 400 200" class="svg-chart" style="width: 100%; height: auto; display: block;">
+                <!-- Grid Lines -->
+                <line x1="50" y1="20" x2="380" y2="20" stroke="var(--esy-border-nav, #e5e7eb)" stroke-dasharray="4" />
+                <line x1="50" y1="70" x2="380" y2="70" stroke="var(--esy-border-nav, #e5e7eb)" stroke-dasharray="4" />
+                <line x1="50" y1="120" x2="380" y2="120" stroke="var(--esy-border-nav, #e5e7eb)" stroke-dasharray="4" />
+                <line x1="50" y1="170" x2="380" y2="170" stroke="var(--esy-border-nav, #e5e7eb)" stroke-width="1.5" />
+
+                <!-- Bars -->
+                <!-- Arriendo -->
+                <rect x="80" y="40" width="45" height="130" fill="var(--esy-accent, #7c5cbf)" rx="4">
+                  <animate attributeName="height" from="0" to="130" dur="0.8s" fill="freeze" />
+                  <animate attributeName="y" from="170" to="40" dur="0.8s" fill="freeze" />
+                </rect>
+                
+                <!-- Servicios -->
+                <rect x="175" y="100" width="45" height="70" fill="#a78bda" rx="4">
+                  <animate attributeName="height" from="0" to="70" dur="0.8s" fill="freeze" />
+                  <animate attributeName="y" from="170" to="100" dur="0.8s" fill="freeze" />
+                </rect>
+
+                <!-- Otros -->
+                <rect x="270" y="145" width="45" height="25" fill="#e0895a" rx="4">
+                  <animate attributeName="height" from="0" to="25" dur="0.8s" fill="freeze" />
+                  <animate attributeName="y" from="170" to="145" dur="0.8s" fill="freeze" />
+                </rect>
+
+                <!-- Labels -->
+                <text x="102" y="190" text-anchor="middle" font-size="11" font-weight="600" fill="var(--esy-text-muted, #6b7280)">Arriendo</text>
+                <text x="197" y="190" text-anchor="middle" font-size="11" font-weight="600" fill="var(--esy-text-muted, #6b7280)">Servicios</text>
+                <text x="292" y="190" text-anchor="middle" font-size="11" font-weight="600" fill="var(--esy-text-muted, #6b7280)">Otros</text>
+
+                <!-- Value overlays -->
+                <text x="102" y="32" text-anchor="middle" font-size="10" font-weight="700" fill="var(--esy-text, #1f2937)">{{ formatMoney(activeContract.monthlyRentAmount) }}</text>
+                <text x="197" y="92" text-anchor="middle" font-size="10" font-weight="700" fill="var(--esy-text, #1f2937)">{{ formatMoney(activeContract.monthlyRentAmount * 0.15) }}</text>
+                <text x="292" y="137" text-anchor="middle" font-size="10" font-weight="700" fill="var(--esy-text, #1f2937)">{{ formatMoney(activeContract.monthlyRentAmount * 0.05) }}</text>
+              </svg>
+            </div>
+          </div>
+
+          <!-- Card 2: Payment compliance (SVG Donut chart) -->
+          <div class="chart-container">
+            <h4>Cumplimiento de Historial de Pagos</h4>
+            <div class="chart-wrapper donut-wrapper" style="display: flex; flex-direction: column; align-items: center; justify-content: center;">
+              <svg viewBox="0 0 200 200" class="svg-donut" style="width: 150px; height: 150px; display: block;">
+                <!-- Background Circle -->
+                <circle cx="100" cy="100" r="70" fill="none" stroke="var(--esy-border-nav, #e5e7eb)" stroke-width="18" />
+                <!-- Foreground Donut Segment -->
+                <circle cx="100" cy="100" r="70" fill="none" stroke="var(--esy-accent, #7c5cbf)" stroke-width="18"
+                        stroke-dasharray="440" [attr.stroke-dashoffset]="donutOffset"
+                        stroke-linecap="round" transform="rotate(-90 100 100)" class="donut-segment" style="transition: stroke-dashoffset 1s ease-out;">
+                  <animate attributeName="stroke-dashoffset" from="440" [attr.to]="donutOffset" dur="1s" fill="freeze" />
+                </circle>
+                <!-- Donut Text -->
+                <text x="100" y="95" text-anchor="middle" font-size="28" font-weight="800" fill="var(--esy-text, #1f2937)">{{ complianceRate }}%</text>
+                <text x="100" y="118" text-anchor="middle" font-size="11" font-weight="600" fill="var(--esy-text-muted, #6b7280)" letter-spacing="0.05em" text-transform="uppercase">A tiempo</text>
+              </svg>
+              <div class="chart-legend" style="display: flex; gap: 1rem; margin-top: 1rem; font-size: 0.8125rem;">
+                <div style="display: flex; align-items: center; gap: 0.35rem;">
+                  <span style="width: 10px; height: 10px; border-radius: 50%; background: var(--esy-accent, #7c5cbf); display: inline-block;"></span>
+                  <span>A tiempo ({{ onTimeCount }})</span>
+                </div>
+                <div style="display: flex; align-items: center; gap: 0.35rem;">
+                  <span style="width: 10px; height: 10px; border-radius: 50%; background: #e0895a; display: inline-block;"></span>
+                  <span>Atrasado ({{ lateCount }})</span>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    }
   }
 </div>

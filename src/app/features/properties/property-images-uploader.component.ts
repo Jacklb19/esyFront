@@ -15,6 +15,13 @@ import { sanitizeFileName } from '../../shared/validation/input-sanitizer';
 const MAX_FILE_SIZE_BYTES = 5 * 1024 * 1024;
 const ALLOWED_IMAGE_TYPES = ['image/jpeg', 'image/png', 'image/gif', 'image/webp', 'image/bmp'];
 
+export interface DisplayFile {
+  id?: number;
+  localFile?: globalThis.File;
+  filename: string;
+  url: string;
+}
+
 @Component({
   selector: 'app-property-images-uploader',
   standalone: true,
@@ -26,10 +33,23 @@ export class PropertyImagesUploaderComponent implements OnChanges {
 
   @Input() propertyId: number | null = null;
   @Output() readonly imagesUpdated = new EventEmitter<string[]>();
+  @Output() readonly filesSelected = new EventEmitter<globalThis.File[]>();
 
   files: FileRecord[] = [];
+  localFiles: DisplayFile[] = [];
   uploading = false;
   errorMessage = '';
+
+  get displayFiles(): DisplayFile[] {
+    if (this.propertyId) {
+      return this.files.map(f => ({
+        id: f.id,
+        filename: f.filename,
+        url: f.url
+      }));
+    }
+    return this.localFiles;
+  }
 
   ngOnChanges(changes: SimpleChanges): void {
     if (changes['propertyId'] && this.propertyId) {
@@ -57,10 +77,7 @@ export class PropertyImagesUploaderComponent implements OnChanges {
     const input = event.target as HTMLInputElement;
     const file = input.files?.[0];
     input.value = '';
-    if (!file || !this.propertyId) {
-      if (!this.propertyId) {
-        this.errorMessage = 'Guarda la propiedad primero para subir imágenes.';
-      }
+    if (!file) {
       return;
     }
 
@@ -70,8 +87,25 @@ export class PropertyImagesUploaderComponent implements OnChanges {
       return;
     }
 
-    this.uploading = true;
     this.errorMessage = '';
+
+    if (!this.propertyId) {
+      // Local queueing mode
+      const localUrl = URL.createObjectURL(file);
+      this.localFiles = [
+        ...this.localFiles,
+        {
+          localFile: file,
+          filename: file.name,
+          url: localUrl
+        }
+      ];
+      this.emitLocalFiles();
+      return;
+    }
+
+    // Direct upload mode
+    this.uploading = true;
     this.filesApi
       .upload({
         file,
@@ -91,9 +125,17 @@ export class PropertyImagesUploaderComponent implements OnChanges {
       });
   }
 
-  removeFile(file: FileRecord): void {
-    this.files = this.files.filter((f) => f.id !== file.id);
-    this.emitUrls();
+  removeFile(file: DisplayFile): void {
+    if (this.propertyId) {
+      this.files = this.files.filter((f) => f.id !== file.id);
+      this.emitUrls();
+    } else {
+      if (file.url.startsWith('blob:')) {
+        URL.revokeObjectURL(file.url);
+      }
+      this.localFiles = this.localFiles.filter((f) => f.localFile !== file.localFile);
+      this.emitLocalFiles();
+    }
   }
 
   private validateFile(file: globalThis.File): string | null {
@@ -119,4 +161,12 @@ export class PropertyImagesUploaderComponent implements OnChanges {
   private emitUrls(): void {
     this.imagesUpdated.emit(this.files.map((f) => f.filename));
   }
+
+  private emitLocalFiles(): void {
+    const rawFiles = this.localFiles
+      .map((f) => f.localFile)
+      .filter((lf): lf is globalThis.File => !!lf);
+    this.filesSelected.emit(rawFiles);
+  }
 }
+

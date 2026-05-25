@@ -5,6 +5,7 @@ import { User } from '../../core/models/user.model';
 import { UserRole } from '../../core/models/user-role.model';
 import { UsersApiService } from '../../core/services/users-api.service';
 import { mapApiError } from '../../shared/utils/api-error.mapper';
+import { userRoleLabel } from '../../shared/utils/status-labels';
 
 @Component({
   selector: 'app-users-list-page',
@@ -15,6 +16,11 @@ import { mapApiError } from '../../shared/utils/api-error.mapper';
 })
 export class UsersListPageComponent implements OnInit {
   private readonly usersApi = inject(UsersApiService);
+
+  roleLabel(role: UserRole): string {
+    return userRoleLabel(role);
+  }
+
 
   users: User[] = [];
   filtered: User[] = [];

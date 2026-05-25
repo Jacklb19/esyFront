@@ -10,6 +10,22 @@
   flex-direction: column;
   padding: 1.5rem 1rem;
   z-index: 100;
+  overflow-y: auto;
+
+  /* Custom thin scrollbar to match warm design system */
+  scrollbar-width: thin;
+  scrollbar-color: rgba(140, 120, 83, 0.25) transparent;
+
+  &::-webkit-scrollbar {
+    width: 4px;
+  }
+  &::-webkit-scrollbar-track {
+    background: transparent;
+  }
+  &::-webkit-scrollbar-thumb {
+    background-color: rgba(140, 120, 83, 0.25);
+    border-radius: 4px;
+  }
 }
 
 .portal-sidebar__brand h1 {
@@ -134,4 +150,80 @@
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
+}
+
+/* ── Theme toggle ── */
+.portal-sidebar__theme {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0.5rem 1rem;
+  border-top: 1px solid var(--esy-border-nav);
+  padding-top: 1rem;
+}
+
+.theme-label {
+  font-size: 0.8125rem;
+  font-weight: 500;
+  color: var(--esy-text-muted);
+}
+
+.theme-switch {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  cursor: pointer;
+
+  input {
+    position: absolute;
+    opacity: 0;
+    width: 0;
+    height: 0;
+  }
+}
+
+.theme-switch__track {
+  display: flex;
+  align-items: center;
+  width: 48px;
+  height: 26px;
+  background: var(--esy-border, #d8d0c8);
+  border-radius: 999px;
+  transition: background 0.25s;
+  padding: 3px;
+
+  .theme-switch input:checked ~ & {
+    background: var(--esy-primary, #c2652a);
+  }
+}
+
+.theme-switch input:checked ~ .theme-switch__track {
+  background: #4f46e5;
+}
+
+.theme-switch__thumb {
+  width: 20px;
+  height: 20px;
+  border-radius: 50%;
+  background: #fff;
+  box-shadow: 0 1px 4px rgba(0, 0, 0, 0.2);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: transform 0.25s cubic-bezier(0.34, 1.56, 0.64, 1);
+
+  .theme-switch input:checked ~ .theme-switch__track & {
+    transform: translateX(22px);
+  }
+}
+
+.theme-switch input:checked ~ .theme-switch__track .theme-switch__thumb {
+  transform: translateX(22px);
+}
+
+.theme-icon {
+  width: 12px;
+  height: 12px;
+  color: var(--esy-primary, #c2652a);
+  stroke-width: 2.5;
 }

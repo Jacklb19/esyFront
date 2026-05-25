@@ -12,6 +12,7 @@ export interface Property {
   referenceRentCurrency: string;
   description: string;
   status: PropertyStatus;
+  attachments?: import('./file.model').FileRecord[];
 }
 
 export interface PropertyFilters {

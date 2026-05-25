@@ -171,4 +171,9 @@ export class PropertiesListPageComponent implements OnInit {
   statusLabel(status: PropertyStatus): string {
     return propertyStatusLabel(status);
   }
+
+  getPropertyImage(property: Property): string | null {
+    const img = property.attachments?.find((a) => a.type === 'PROPERTY_IMAGE');
+    return img ? img.url : null;
+  }
 }

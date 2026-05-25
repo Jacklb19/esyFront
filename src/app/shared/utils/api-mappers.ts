@@ -58,7 +58,10 @@ export function mapProperty(raw: Record<string, unknown>): Property {
     referenceRentAmount: asNumber(raw['referenceRentAmount']),
     referenceRentCurrency: asString(raw['referenceRentCurrency']),
     description: asString(raw['description'] ?? ''),
-    status: raw['status'] as Property['status']
+    status: raw['status'] as Property['status'],
+    attachments: raw['attachments']
+      ? mapList(raw['attachments'] as unknown[], mapFileRecord)
+      : []
   };
 }
 

@@ -78,11 +78,11 @@
           </div>
 
           <div class="auth-field">
-            <label for="role">Role</label>
+            <label for="role">Rol</label>
             <div class="auth-input-wrap">
               <select id="role" formControlName="role">
                 @for (r of roles; track r) {
-                  <option [value]="r">{{ r }}</option>
+                  <option [value]="r">{{ roleLabel(r) }}</option>
                 }
               </select>
             </div>

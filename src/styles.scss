@@ -7,6 +7,7 @@
   --esy-bg-sidebar: #faf5ee;
   --esy-bg-input: #faf5ee;
   --esy-bg-brand: #ece6dc;
+  --esy-bg-page: #ffffff;
   --esy-surface: #ffffff;
   --esy-text: #3a302a;
   --esy-text-muted: #605850;
@@ -31,6 +32,94 @@
   --esy-sidebar-width: 256px;
 }
 
+/* ═══════════════════════════════════
+   DARK THEME
+═══════════════════════════════════ */
+[data-theme='dark'] {
+  --esy-primary: #e0895a;
+  --esy-primary-dark: #c2652a;
+  --esy-accent: #e0a06a;
+
+  /* Backgrounds */
+  --esy-bg: #141210;
+  --esy-bg-panel: #1e1b17;
+  --esy-bg-sidebar: #181512;
+  --esy-bg-input: #211e1a;
+  --esy-bg-brand: #252118;
+  --esy-bg-page: #1e1b17;
+  --esy-surface: #252118;
+
+  /* Text */
+  --esy-text: #ede8e1;
+  --esy-text-muted: #a89f96;
+  --esy-text-soft: #6b6158;
+
+  /* Borders */
+  --esy-border: #3a332b;
+  --esy-border-soft: rgba(58, 51, 43, 0.45);
+  --esy-border-nav: rgba(58, 51, 43, 0.7);
+
+  /* Navigation */
+  --esy-nav-active: rgba(224, 137, 90, 0.12);
+
+  /* Badges */
+  --esy-badge-warn-bg: #3d1e1e;
+  --esy-badge-warn-text: #e0a0a0;
+  --esy-badge-neutral-bg: #2a2520;
+
+  /* Status */
+  --esy-success-bg: #0d2e21;
+  --esy-success-text: #6ee7b7;
+  --esy-pending-bg: #2e1a10;
+  --esy-pending-text: #e0a06a;
+
+  /* Shadows */
+  --esy-shadow-card: 0 2px 10px rgba(0, 0, 0, 0.35);
+  --esy-shadow-auth: 0 4px 24px rgba(0, 0, 0, 0.5);
+
+  color-scheme: dark;
+}
+
+/* Global dark overrides that cannot be done via CSS vars */
+[data-theme='dark'] .alert-error {
+  background: #2e1212;
+  color: #fca5a5;
+  border-color: #7f1d1d;
+}
+
+[data-theme='dark'] .alert-success {
+  background: #0d2e21;
+  color: #6ee7b7;
+  border-color: #065f46;
+}
+
+[data-theme='dark'] .status-paid,
+[data-theme='dark'] .status-active,
+[data-theme='dark'] .status-available,
+[data-theme='dark'] .status-resolved,
+[data-theme='dark'] .status-completed {
+  background: #0d2e21;
+  color: #6ee7b7;
+}
+
+[data-theme='dark'] .status-pending,
+[data-theme='dark'] .status-open,
+[data-theme='dark'] .status-in-progress {
+  background: #2e1a05;
+  color: #fcd34d;
+}
+
+[data-theme='dark'] .status-late {
+  background: #2e1212;
+  color: #fca5a5;
+}
+
+[data-theme='dark'] .status-cancelled,
+[data-theme='dark'] .status-expired {
+  background: #1e1b17;
+  color: #6b6158;
+}
+
 *,
 *::before,
 *::after {
@@ -44,6 +133,7 @@ body {
   font-family: var(--esy-font-sans);
   color: var(--esy-text);
   background: var(--esy-bg);
+  transition: background 0.3s, color 0.3s;
 }
 
 a {

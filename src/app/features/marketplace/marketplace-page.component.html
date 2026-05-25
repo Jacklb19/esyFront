@@ -4,52 +4,305 @@
       <h1 class="font-serif">Explorar propiedades</h1>
       <p>Propiedades disponibles para arrendar.</p>
     </div>
-    <a routerLink="/my-applications" class="btn-secondary">Mis solicitudes</a>
+    <div class="header-actions">
+      @if (favoritesCount > 0) {
+        <button
+          type="button"
+          class="btn-favorites-toggle"
+          [class.active]="showOnlyFavorites"
+          (click)="showOnlyFavorites = !showOnlyFavorites; applyFilters()"
+        >
+          <span class="heart-icon">♥</span>
+          {{ showOnlyFavorites ? 'Todos' : 'Favoritos' }} ({{ favoritesCount }})
+        </button>
+      }
+      <a routerLink="/my-applications" class="btn-secondary">Mis solicitudes</a>
+    </div>
   </header>
 
   @if (errorMessage) {
     <div class="alert alert-error">{{ errorMessage }}</div>
   }
 
-  <section class="portal-filters">
-    <div class="portal-filters__row">
-      <input
-        type="search"
-        [(ngModel)]="searchTerm"
-        (ngModelChange)="applyFilters()"
-        placeholder="Buscar por dirección, descripción..."
-        class="filter-select"
-        style="flex: 1"
-      />
-      <select [(ngModel)]="selectedType" (change)="applyFilters()" class="filter-select">
-        <option value="">Todos los tipos</option>
-        @for (type of propertyTypes; track type) {
-          <option [value]="type">{{ typeLabel(type) }}</option>
-        }
-      </select>
+  <!-- ── Advanced Filters ── -->
+  <section class="filters-panel panel-card">
+    <div class="filters-row filters-row--search">
+      <div class="filter-group filter-group--stretch">
+        <label class="filter-label">Buscar</label>
+        <input
+          type="search"
+          [(ngModel)]="searchTerm"
+          (ngModelChange)="applyFilters()"
+          placeholder="Dirección, descripción, propietario..."
+          class="filter-input"
+          id="marketplace-search"
+        />
+      </div>
+      <div class="filter-group">
+        <label class="filter-label">Tipo</label>
+        <select [(ngModel)]="selectedType" (change)="applyFilters()" class="filter-input" id="marketplace-type">
+          <option value="">Todos los tipos</option>
+          @for (type of propertyTypes; track type) {
+            <option [value]="type">{{ typeLabel(type) }}</option>
+          }
+        </select>
+      </div>
+      <div class="filter-group">
+        <label class="filter-label">Ordenar por</label>
+        <select [(ngModel)]="sortField" (change)="applyFilters()" class="filter-input" id="marketplace-sort">
+          <option value="none">Sin orden</option>
+          <option value="price_asc">Precio ↑ Menor a Mayor</option>
+          <option value="price_desc">Precio ↓ Mayor a Menor</option>
+          <option value="area_asc">Área ↑ Menor a Mayor</option>
+          <option value="area_desc">Área ↓ Mayor a Menor</option>
+        </select>
+      </div>
+    </div>
+
+    <!-- Price range slider -->
+    <div class="filters-row filters-row--range">
+      <div class="range-filter">
+        <div class="range-filter__header">
+          <span class="filter-label">Rango de precio / mes</span>
+          <span class="range-filter__values">
+            {{ priceMin | number }} – {{ priceMax | number }} {{ properties[0]?.referenceRentCurrency || 'COP' }}
+          </span>
+        </div>
+        <div class="dual-range">
+          <input
+            id="price-min"
+            type="range"
+            [min]="priceRangeMin"
+            [max]="priceRangeMax"
+            [(ngModel)]="priceMin"
+            (input)="priceMin = +$any($event.target).value; applyFilters()"
+            class="range-thumb range-thumb--min"
+          />
+          <input
+            id="price-max"
+            type="range"
+            [min]="priceRangeMin"
+            [max]="priceRangeMax"
+            [(ngModel)]="priceMax"
+            (input)="priceMax = +$any($event.target).value; applyFilters()"
+            class="range-thumb range-thumb--max"
+          />
+          <div
+            class="range-track"
+            [style.--pct-min.%]="((priceMin - priceRangeMin) / (priceRangeMax - priceRangeMin || 1)) * 100"
+            [style.--pct-max.%]="((priceMax - priceRangeMin) / (priceRangeMax - priceRangeMin || 1)) * 100"
+          ></div>
+        </div>
+      </div>
+      <button type="button" class="btn-reset" (click)="resetFilters()" id="marketplace-reset">
+        ↺ Restablecer
+      </button>
     </div>
   </section>
+
+  <!-- ── Results info ── -->
+  <div class="results-bar">
+    <span class="results-count">{{ filtered.length }} propiedad{{ filtered.length !== 1 ? 'es' : '' }} encontrada{{ filtered.length !== 1 ? 's' : '' }}</span>
+  </div>
+
+  <!-- ── Recently Viewed ── -->
+  @if (recentProperties.length > 0) {
+    <section class="recently-viewed-panel panel-card">
+      <h3 class="font-serif">Vistos recientemente</h3>
+      <div class="recently-viewed-scroll">
+        @for (prop of recentProperties; track prop.id) {
+          <a [routerLink]="['/marketplace', prop.id]" class="recent-card">
+            <div class="recent-card__img-wrap">
+              @if (getPropertyImage(prop)) {
+                <img [src]="getPropertyImage(prop)" [alt]="prop.address" class="recent-card__img" />
+              } @else {
+                <div class="recent-card__placeholder">⌂</div>
+              }
+            </div>
+            <div class="recent-card__info">
+              <h4 class="recent-card__address">{{ prop.address }}</h4>
+              <p class="recent-card__price">{{ prop.referenceRentAmount | number }} {{ prop.referenceRentCurrency }}/mes</p>
+            </div>
+          </a>
+        }
+      </div>
+    </section>
+  }
 
   @if (loading) {
     <div class="loading-state">Cargando propiedades...</div>
   } @else {
     <div class="marketplace-grid">
       @for (property of filtered; track property.id) {
-        <article class="marketplace-card">
-          <h3>{{ property.address }}</h3>
-          <p class="marketplace-card__meta">
-            {{ typeLabel(property.type) }} · {{ property.areaM2 }} m²
-          </p>
-          <p class="marketplace-card__rent">
-            {{ property.referenceRentAmount | number }}
-            {{ property.referenceRentCurrency }} / mes (ref.)
-          </p>
-          <p class="marketplace-card__desc">{{ property.description }}</p>
-          <a [routerLink]="['/marketplace', property.id]" class="btn-primary btn-sm">Ver detalle</a>
+        <article class="marketplace-card" [class.is-favorite]="isFavorite(property.id)">
+          <div class="marketplace-card__banner">
+            @if (getPropertyImage(property)) {
+              <img [src]="getPropertyImage(property)" alt="Imagen de la propiedad" class="marketplace-card__img" />
+            } @else {
+              <div class="marketplace-card__placeholder">
+                <span class="placeholder-icon">⌂</span>
+              </div>
+            }
+            <!-- Favorite button -->
+            <button
+              type="button"
+              class="fav-btn"
+              [class.fav-btn--active]="isFavorite(property.id)"
+              (click)="toggleFavorite(property.id, $event)"
+              [attr.aria-label]="isFavorite(property.id) ? 'Quitar de favoritos' : 'Agregar a favoritos'"
+              [attr.id]="'fav-btn-' + property.id"
+            >
+              <svg viewBox="0 0 24 24" fill="currentColor" xmlns="http://www.w3.org/2000/svg">
+                <path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5
+                         2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81
+                         14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55
+                         11.54L12 21.35z"/>
+              </svg>
+            </button>
+
+            <!-- Type badge -->
+            <span class="type-badge">{{ typeLabel(property.type) }}</span>
+          </div>
+          <div class="marketplace-card__body">
+            <h3>{{ property.address }}</h3>
+            <p class="marketplace-card__meta">
+              {{ property.areaM2 }} m² · {{ property.ownerName }}
+            </p>
+            <p class="marketplace-card__rent">
+              <strong>{{ property.referenceRentAmount | number }}</strong>
+              {{ property.referenceRentCurrency }}/mes
+            </p>
+            <p class="marketplace-card__desc">{{ property.description }}</p>
+            <div class="marketplace-card__actions">
+              <a [routerLink]="['/marketplace', property.id]" class="btn-primary btn-sm" [id]="'detail-btn-' + property.id">Ver detalle</a>
+              <button
+                type="button"
+                class="btn-compare-toggle btn-sm"
+                [class.btn-compare-toggle--active]="isInComparator(property.id)"
+                (click)="toggleCompare(property, $event)"
+                [id]="'compare-btn-' + property.id"
+              >
+                {{ isInComparator(property.id) ? 'Comparando' : 'Comparar' }}
+              </button>
+            </div>
+          </div>
         </article>
       } @empty {
-        <p class="empty-state">No hay propiedades disponibles en este momento.</p>
+        <div class="empty-state-card">
+          <span class="empty-icon">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="width: 2.5rem; height: 2.5rem; margin: 0 auto; display: block; color: var(--esy-text-muted);">
+              <circle cx="11" cy="11" r="8"></circle>
+              <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
+            </svg>
+          </span>
+          <p>No hay propiedades que coincidan con tu búsqueda.</p>
+          <button type="button" class="btn-secondary btn-sm" (click)="resetFilters()">Limpiar filtros</button>
+        </div>
       }
+    </div>
+  }
+
+  <!-- ── Floating Comparator Tray ── -->
+  @if (historyService.compareCount() > 0) {
+    <div class="compare-tray" id="compare-tray">
+      <div class="compare-tray__content">
+        <div class="compare-tray__info">
+          <h4>Comparar propiedades</h4>
+          <p>{{ historyService.compareCount() }} de 3 seleccionadas</p>
+        </div>
+        <div class="compare-tray__items">
+          @for (item of historyService.compareList(); track item.id) {
+            <div class="compare-tray-item">
+              @if (getPropertyImage(item)) {
+                <img [src]="getPropertyImage(item)" [alt]="item.address" class="compare-tray-item__img" />
+              } @else {
+                <div class="compare-tray-item__placeholder">⌂</div>
+              }
+              <span class="compare-tray-item__name">{{ item.address }}</span>
+              <button type="button" class="compare-tray-item__remove" (click)="historyService.removeFromComparator(item.id)" aria-label="Quitar">✕</button>
+            </div>
+          }
+        </div>
+        <div class="compare-tray__actions">
+          <button type="button" class="btn-secondary btn-sm" (click)="historyService.clearComparator()">Limpiar</button>
+          <button type="button" class="btn-primary btn-sm" (click)="showCompareModal = true" id="open-compare-modal-btn">Comparar ahora</button>
+        </div>
+      </div>
+    </div>
+  }
+
+  <!-- ── Comparison Modal ── -->
+  @if (showCompareModal) {
+    <div class="modal-backdrop" (click)="showCompareModal = false">
+      <div class="modal-card compare-modal" (click)="$event.stopPropagation()" id="compare-properties-modal">
+        <div class="compare-modal__header">
+          <h3 class="font-serif">Comparación de propiedades</h3>
+          <button type="button" class="compare-modal__close" (click)="showCompareModal = false" aria-label="Cerrar">✕</button>
+        </div>
+
+        <div class="compare-table-wrap">
+          <table class="compare-table">
+            <thead>
+              <tr>
+                <th class="compare-th-feature">Característica</th>
+                @for (item of historyService.compareList(); track item.id) {
+                  <th class="compare-th-prop">
+                    <div class="compare-col-header">
+                      @if (getPropertyImage(item)) {
+                        <img [src]="getPropertyImage(item)" [alt]="item.address" class="compare-col-header__img" />
+                      } @else {
+                        <div class="compare-col-header__placeholder">⌂</div>
+                      }
+                      <span class="compare-col-header__title">{{ item.address }}</span>
+                      <button type="button" class="compare-col-header__remove btn-secondary btn-sm" (click)="historyService.removeFromComparator(item.id)">Quitar</button>
+                    </div>
+                  </th>
+                }
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td><strong>Precio mensual</strong></td>
+                @for (item of historyService.compareList(); track item.id) {
+                  <td class="accent font-semibold">{{ item.referenceRentAmount | number }} {{ item.referenceRentCurrency }}</td>
+                }
+              </tr>
+              <tr>
+                <td><strong>Área</strong></td>
+                @for (item of historyService.compareList(); track item.id) {
+                  <td>{{ item.areaM2 }} m²</td>
+                }
+              </tr>
+              <tr>
+                <td><strong>Tipo</strong></td>
+                @for (item of historyService.compareList(); track item.id) {
+                  <td>{{ typeLabel(item.type) }}</td>
+                }
+              </tr>
+              <tr>
+                <td><strong>Descripción</strong></td>
+                @for (item of historyService.compareList(); track item.id) {
+                  <td class="compare-desc-cell">{{ item.description }}</td>
+                }
+              </tr>
+              <tr>
+                <td><strong>Propietario</strong></td>
+                @for (item of historyService.compareList(); track item.id) {
+                  <td>{{ item.ownerName }}</td>
+                }
+              </tr>
+              <tr>
+                <td><strong>Acción</strong></td>
+                @for (item of historyService.compareList(); track item.id) {
+                  <td>
+                    <a [routerLink]="['/marketplace', item.id]" class="btn-primary btn-sm btn-block" (click)="showCompareModal = false">Ver detalles</a>
+                  </td>
+                }
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
     </div>
   }
 </div>

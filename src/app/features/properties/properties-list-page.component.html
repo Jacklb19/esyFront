@@ -88,7 +88,13 @@
                 <td>#{{ property.id }}</td>
                 <td>
                   <div class="property-cell">
-                    <div class="property-cell__thumb" aria-hidden="true"></div>
+                    <div class="property-cell__thumb">
+                      @if (getPropertyImage(property)) {
+                        <img [src]="getPropertyImage(property)" alt="" class="property-thumb-img" />
+                      } @else {
+                        <span class="property-thumb-icon">⌂</span>
+                      }
+                    </div>
                     <div>
                       <a [routerLink]="['/properties', property.id]" class="property-cell__title">
                         {{ property.address }}

@@ -3,6 +3,7 @@ export type MaintenanceCategory =
   | 'PLUMBING'
   | 'CLEANING'
   | 'STRUCTURAL'
+  | 'PAINTING'
   | 'OTHER';
 export type MaintenanceUrgency = 'LOW' | 'MEDIUM' | 'HIGH';
 export type MaintenanceStatus = 'OPEN' | 'IN_PROGRESS' | 'CLOSED';

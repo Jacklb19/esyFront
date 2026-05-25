@@ -107,9 +107,9 @@ export class AdminDashboardPageComponent implements OnInit {
     for (const payment of payments) {
       const contract = contractById.get(payment.contractId);
       items.push({
-        property: contract?.propertyAddress ?? `Contract #${payment.contractId}`,
-        details: contract?.tenantName ?? 'Tenant',
-        activity: payment.status === 'ON_TIME' ? 'Payment Received' : 'Rent Payment',
+        property: contract?.propertyAddress ?? `Contrato #${payment.contractId}`,
+        details: contract?.tenantName ?? 'Inquilino',
+        activity: payment.status === 'ON_TIME' ? 'Pago Recibido' : 'Pago de Alquiler',
         dateLabel: this.formatDate(payment.paymentDate),
         status: this.paymentStatusLabel(payment.status),
         statusClass: this.paymentStatusClass(payment.status),
@@ -119,10 +119,10 @@ export class AdminDashboardPageComponent implements OnInit {
 
     for (const contract of contracts) {
       items.push({
-        property: contract.propertyAddress ?? `Property #${contract.propertyId}`,
+        property: contract.propertyAddress ?? `Propiedad #${contract.propertyId}`,
         details: contract.tenantName,
         activity:
-          contract.status === 'ACTIVE' ? 'Contract Renewal' : 'Contract Update',
+          contract.status === 'ACTIVE' ? 'Renovación de Contrato' : 'Actualización de Contrato',
         dateLabel: this.formatDate(contract.startDate),
         status: this.contractStatusLabel(contract.status),
         statusClass: this.contractStatusClass(contract.status),

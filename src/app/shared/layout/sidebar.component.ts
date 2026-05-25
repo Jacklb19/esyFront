@@ -2,6 +2,7 @@ import { Component, inject } from '@angular/core';
 import { Router, RouterLink, RouterLinkActive } from '@angular/router';
 import { AuthApiService } from '../../core/auth/auth-api.service';
 import { AuthStateService } from '../../core/auth/auth-state.service';
+import { ThemeService } from '../../core/services/theme.service';
 import { UserRole } from '../../core/models/user-role.model';
 import { IconComponent } from '../components/icon.component';
 import { FIGMA_ASSETS } from '../constants/figma-assets';
@@ -31,8 +32,13 @@ export class SidebarComponent {
   private readonly authApi = inject(AuthApiService);
   readonly authState = inject(AuthStateService);
   private readonly router = inject(Router);
+  readonly themeService = inject(ThemeService);
 
   readonly assets = FIGMA_ASSETS;
+
+  get isDark(): boolean {
+    return this.themeService.isDark();
+  }
 
   get user() {
     return this.authState.getCurrentUser();

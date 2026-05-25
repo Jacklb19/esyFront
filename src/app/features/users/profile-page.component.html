@@ -1,8 +1,8 @@
 <div class="portal-page">
   <header class="portal-page__header">
     <div>
-      <h1 class="font-serif">Profile & Settings</h1>
-      <p>Update your contact information.</p>
+      <h1 class="font-serif">Perfil y Ajustes</h1>
+      <p>Actualiza tu información de contacto.</p>
     </div>
   </header>
 
@@ -14,18 +14,18 @@
   }
 
   @if (loading) {
-    <div class="loading-state">Loading profile...</div>
+    <div class="loading-state">Cargando perfil...</div>
   } @else {
     <form class="panel-card form-page" [formGroup]="form" (ngSubmit)="onSubmit()" novalidate>
-      <h3 class="form-section-title font-serif">Account details</h3>
+      <h3 class="form-section-title font-serif">Detalles de la cuenta</h3>
 
       <div class="form-group">
-        <label for="role">Role</label>
+        <label for="role">Rol</label>
         <input id="role" type="text" formControlName="role" />
       </div>
 
       <div class="form-group">
-        <label for="fullName">Full name</label>
+        <label for="fullName">Nombre completo</label>
         <input
           id="fullName"
           type="text"
@@ -37,7 +37,7 @@
       </div>
 
       <div class="form-group">
-        <label for="email">Email</label>
+        <label for="email">Correo electrónico</label>
         <input
           id="email"
           type="email"
@@ -49,7 +49,7 @@
       </div>
 
       <div class="form-group">
-        <label for="phone">Phone</label>
+        <label for="phone">Teléfono</label>
         <input
           id="phone"
           type="tel"
@@ -62,7 +62,7 @@
 
       <div class="form-actions">
         <button class="btn-primary" type="submit" [disabled]="form.invalid || saving">
-          {{ saving ? 'Saving...' : 'Save changes' }}
+          {{ saving ? 'Guardando...' : 'Guardar cambios' }}
         </button>
       </div>
     </form>

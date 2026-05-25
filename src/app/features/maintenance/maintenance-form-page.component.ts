@@ -10,6 +10,7 @@ import { Contract } from '../../core/models/contract.model';
 import { MaintenanceApiService } from '../../core/services/maintenance-api.service';
 import { ContractsApiService } from '../../core/services/contracts-api.service';
 import { mapApiError } from '../../shared/utils/api-error.mapper';
+import { maintenanceCategoryLabel, urgencyLabel } from '../../shared/utils/status-labels';
 import {
   assertNoDangerousPatterns,
   containsDangerousPattern,
@@ -45,6 +46,7 @@ export class MaintenanceFormPageComponent implements OnInit {
     'PLUMBING',
     'CLEANING',
     'STRUCTURAL',
+    'PAINTING',
     'OTHER'
   ];
   readonly urgencies: MaintenanceUrgency[] = ['LOW', 'MEDIUM', 'HIGH'];
@@ -111,5 +113,13 @@ export class MaintenanceFormPageComponent implements OnInit {
         this.errorMessage = mapApiError(error);
       }
     });
+  }
+
+  getCategoryLabel(cat: MaintenanceCategory): string {
+    return maintenanceCategoryLabel(cat);
+  }
+
+  getUrgencyLabel(urg: MaintenanceUrgency): string {
+    return urgencyLabel(urg);
   }
 }

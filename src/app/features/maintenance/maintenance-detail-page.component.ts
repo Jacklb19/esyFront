@@ -3,6 +3,7 @@ import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { AuthStateService } from '../../core/auth/auth-state.service';
 import {
   Maintenance,
+  MaintenanceCategory,
   MaintenanceStatus,
   MaintenanceUrgency
 } from '../../core/models/maintenance.model';
@@ -16,6 +17,7 @@ import { parsePositiveInt } from '../../shared/validation/input-sanitizer';
 import { DateCoPipe } from '../../shared/pipes/date-co.pipe';
 import { MaintenanceAdvanceDialogComponent } from './maintenance-advance-dialog.component';
 import {
+  maintenanceCategoryLabel,
   maintenanceStatusClass,
   maintenanceStatusLabel,
   urgencyLabel
@@ -196,5 +198,9 @@ export class MaintenanceDetailPageComponent implements OnInit {
 
   urgencyLabelText(urgency: MaintenanceUrgency): string {
     return urgencyLabel(urgency);
+  }
+
+  categoryLabel(category: MaintenanceCategory): string {
+    return maintenanceCategoryLabel(category);
   }
 }
