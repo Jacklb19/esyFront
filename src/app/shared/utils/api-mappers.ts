@@ -116,10 +116,11 @@ export function mapMaintenance(raw: Record<string, unknown>): Maintenance {
 export function mapFileRecord(raw: Record<string, unknown>): FileRecord {
   const storagePath = asString(raw['storagePath']);
   const fileName = asString(raw['fileName'] ?? raw['filename']);
+  const fileId = asNumber(raw['id']);
   return {
-    id: asNumber(raw['id']),
+    id: fileId,
     filename: fileName,
-    url: toFileUrl(storagePath),
+    url: toFileUrl(fileId, storagePath),
     type: raw['type'] as FileRecord['type'],
     contentType: asOptionalString(raw['contentType']),
     sizeBytes: asNumber(raw['sizeBytes'] ?? 0),
@@ -127,18 +128,21 @@ export function mapFileRecord(raw: Record<string, unknown>): FileRecord {
   };
 }
 
-function toFileUrl(storagePath: string): string {
-  if (!storagePath) {
+function toFileUrl(fileId: number, storagePath: string): string {
+  if (!fileId && !storagePath) {
     return '';
   }
   if (storagePath.startsWith('http://') || storagePath.startsWith('https://')) {
     return storagePath;
   }
-  let url = `${environment.apiUrl}/files/content?path=${encodeURIComponent(storagePath)}`;
+  if (!fileId) {
+    return '';
+  }
+  let url = `${environment.apiUrl}/files/${fileId}/content`;
   const token =
     typeof localStorage !== 'undefined' ? localStorage.getItem('access_token') : null;
   if (token) {
-    url += `&token=${encodeURIComponent(token)}`;
+    url += `?token=${encodeURIComponent(token)}`;
   }
   return url;
 }

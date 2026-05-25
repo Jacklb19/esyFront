@@ -5,7 +5,6 @@ import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { Payment, PaymentStatus } from '../../core/models/payment.model';
 import { PaymentsApiService } from '../../core/services/payments-api.service';
 import { AuthStateService } from '../../core/auth/auth-state.service';
-import { IconComponent } from '../../shared/components/icon.component';
 import { mapApiError } from '../../shared/utils/api-error.mapper';
 import { canRegisterPayment } from '../../shared/utils/permission.utils';
 import { paymentStatusClass, paymentStatusLabel } from '../../shared/utils/status-labels';
@@ -13,7 +12,7 @@ import { paymentStatusClass, paymentStatusLabel } from '../../shared/utils/statu
 @Component({
   selector: 'app-payments-list-page',
   standalone: true,
-  imports: [FormsModule, RouterLink, DecimalPipe, IconComponent],
+  imports: [FormsModule, RouterLink, DecimalPipe],
   templateUrl: './payments-list-page.component.html',
   styleUrl: './payments-list-page.component.scss'
 })
@@ -50,6 +49,11 @@ export class PaymentsListPageComponent implements OnInit {
 
   get showNewPaymentButton(): boolean {
     return canRegisterPayment(this.authState.getCurrentUser()?.role);
+  }
+
+  get isOwnerView(): boolean {
+    const role = this.authState.getCurrentUser()?.role;
+    return role === 'OWNER';
   }
 
   get newPaymentLink(): string[] {

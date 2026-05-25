@@ -7,9 +7,14 @@
         <p>#{{ contract.id }} · {{ contract.tenantName }}</p>
       }
     </div>
-    <div class="header-actions" style="display: flex; gap: 0.5rem">
+    <div class="header-actions" style="display: flex; gap: 0.5rem; flex-wrap: wrap">
+      @if (canRegisterPaymentOnContract) {
+        <a class="btn-primary" [routerLink]="['/payments/new']" [queryParams]="{ contractId: contract?.id }">
+          + Registrar pago
+        </a>
+      }
       <a class="btn-secondary" [routerLink]="['/payments']" [queryParams]="{ contractId: contract?.id }">
-        Payments
+        Ver pagos
       </a>
       <a class="btn-secondary" [routerLink]="['/maintenance']" [queryParams]="{ contractId: contract?.id }">
         Maintenance

@@ -1,11 +1,11 @@
 <div class="portal-page">
   <header class="portal-page__header">
     <div>
-      <h1 class="font-serif">Payment History</h1>
+      <h1 class="font-serif">Historial de pagos</h1>
       @if (contractIdFilter) {
-        <p>Filtered by contract #{{ contractIdFilter }}.</p>
+        <p>Filtrado por contrato #{{ contractIdFilter }}.</p>
       } @else {
-        <p>Track rent payments, status, and late fees.</p>
+        <p>Consulta los pagos registrados. Los pagos no se editan desde aquí: el inquilino los registra una vez por mes.</p>
       }
     </div>
     <div class="header-actions" style="display: flex; gap: 0.5rem">
@@ -15,7 +15,7 @@
       }
       @if (showNewPaymentButton) {
         <a class="btn-primary" [routerLink]="newPaymentLink" [queryParams]="newPaymentQueryParams">
-          + Record Payment
+          + Registrar pago
         </a>
       }
     </div>
@@ -23,6 +23,17 @@
 
   @if (errorMessage) {
     <div class="alert alert-error">{{ errorMessage }}</div>
+  }
+
+  @if (showNewPaymentButton) {
+    <div class="alert payments-hint">
+      Para <strong>registrar un pago del arriendo</strong>, usa el botón «Registrar pago»: eliges contrato, mes (AAAA-MM), monto y fecha.
+      Cada mes solo puede haber un pago por contrato.
+    </div>
+  } @else if (isOwnerView) {
+    <div class="alert payments-hint">
+      Como propietario solo puedes <strong>consultar</strong> los pagos que registró el inquilino. El inquilino los crea desde su cuenta.
+    </div>
   }
 
   <section class="portal-filters">
@@ -45,7 +56,7 @@
   </section>
 
   @if (loading) {
-    <div class="loading-state">Loading payments...</div>
+    <div class="loading-state">Cargando pagos...</div>
   } @else {
     <section class="portal-table-card">
       <div class="table-responsive">
@@ -59,7 +70,7 @@
               <th>Payment date</th>
               <th>Status</th>
               <th>Late fee</th>
-              <th>Actions</th>
+              <th>Acciones</th>
             </tr>
           </thead>
           <tbody>
@@ -83,14 +94,21 @@
                   }
                 </td>
                 <td class="actions-cell">
-                  <a class="btn-icon" [routerLink]="['/payments', payment.id]" title="View">
-                    <app-icon name="view" />
-                  </a>
+                  <button type="button" class="btn-secondary btn-sm" (click)="openPayment(payment)">
+                    Ver detalle
+                  </button>
                 </td>
               </tr>
             } @empty {
               <tr>
-                <td colspan="8" class="empty-state">No payments found.</td>
+                <td colspan="8" class="empty-state">
+                  No hay pagos registrados.
+                  @if (showNewPaymentButton) {
+                    <a class="btn-primary btn-sm" [routerLink]="newPaymentLink" [queryParams]="newPaymentQueryParams">
+                      Registrar primer pago
+                    </a>
+                  }
+                </td>
               </tr>
             }
           </tbody>

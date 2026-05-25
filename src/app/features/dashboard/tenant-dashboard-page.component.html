@@ -14,6 +14,13 @@
         <a routerLink="/marketplace" class="btn-primary">Explorar propiedades</a>
         @if (activeContract) {
           <a [routerLink]="['/contracts', activeContract.id]" class="btn-secondary">Ver contrato</a>
+          <a
+            [routerLink]="['/payments/new']"
+            [queryParams]="{ contractId: activeContract.id }"
+            class="btn-primary"
+          >
+            Registrar pago
+          </a>
         }
       </div>
     </div>

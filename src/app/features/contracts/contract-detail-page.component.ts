@@ -8,7 +8,11 @@ import { FilesApiService } from '../../core/services/files-api.service';
 import { AuthStateService } from '../../core/auth/auth-state.service';
 import { mapApiError } from '../../shared/utils/api-error.mapper';
 import { parsePositiveInt } from '../../shared/validation/input-sanitizer';
-import { canManageContracts } from '../../shared/utils/permission.utils';
+import {
+  canManageContracts,
+  canRegisterPayment,
+  contractAllowsPaymentRegistration
+} from '../../shared/utils/permission.utils';
 import { contractStatusClass, contractStatusLabel } from '../../shared/utils/status-labels';
 
 @Component({
@@ -42,6 +46,14 @@ export class ContractDetailPageComponent implements OnInit {
 
   get canManage(): boolean {
     return canManageContracts(this.authState.getCurrentUser()?.role);
+  }
+
+  get canRegisterPaymentOnContract(): boolean {
+    return (
+      canRegisterPayment(this.authState.getCurrentUser()?.role) &&
+      !!this.contract &&
+      contractAllowsPaymentRegistration(this.contract.status)
+    );
   }
 
   get canCancel(): boolean {

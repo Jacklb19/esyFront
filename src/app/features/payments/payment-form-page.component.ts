@@ -169,7 +169,10 @@ export class PaymentFormPageComponent implements OnInit {
     this.paymentsApi.createPayment(payload).subscribe({
       next: (payment) => {
         this.loading = false;
-        this.router.navigate(['/payments', payment.id]);
+        this.router.navigate(['/payments', payment.id], {
+          queryParams: { contractId: payment.contractId },
+          state: { payment }
+        });
       },
       error: (error) => {
         this.loading = false;
