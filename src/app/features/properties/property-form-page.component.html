@@ -1,0 +1,95 @@
+<div class="portal-page property-form-page">
+  <header class="portal-page__header">
+    <div>
+      <a routerLink="/properties" class="btn-secondary btn-back">← Propiedades</a>
+      <h1>{{ isEditMode ? 'Editar propiedad' : 'Nueva propiedad' }}</h1>
+    </div>
+  </header>
+
+  @if (errorMessage) {
+    <div class="alert alert-error">{{ errorMessage }}</div>
+  }
+
+  @if (loading) {
+    <div class="loading-state">Cargando propiedad...</div>
+  } @else {
+    <form class="card form-card" [formGroup]="form" (ngSubmit)="onSubmit()">
+      <div class="form-grid">
+        <div class="form-group">
+          <label for="address">Dirección *</label>
+          <input id="address" type="text" formControlName="address" [maxlength]="300" />
+          <app-field-error [control]="form.controls.address" />
+        </div>
+
+        <div class="form-group">
+          <label for="type">Tipo *</label>
+          @if (isEditMode) {
+            <input id="type" type="text" [value]="readonlyTypeLabel" disabled />
+          } @else {
+            <select id="type" formControlName="type">
+              @for (type of propertyTypes; track type.value) {
+                <option [value]="type.value">{{ type.label }}</option>
+              }
+            </select>
+            <app-field-error [control]="form.controls.type" />
+          }
+        </div>
+
+        <div class="form-group">
+          <label for="areaM2">Área (m²) *</label>
+          <input id="areaM2" type="number" formControlName="areaM2" min="0.01" step="0.01" />
+          <app-field-error [control]="form.controls.areaM2" />
+        </div>
+
+        <div class="form-group">
+          <label for="referenceRentAmount">Renta de referencia *</label>
+          <input
+            id="referenceRentAmount"
+            type="number"
+            formControlName="referenceRentAmount"
+            min="0.01"
+            step="0.01"
+          />
+          <app-field-error [control]="form.controls.referenceRentAmount" />
+        </div>
+
+        <div class="form-group">
+          <label for="referenceRentCurrency">Moneda *</label>
+          <select id="referenceRentCurrency" formControlName="referenceRentCurrency">
+            @for (currency of currencies; track currency) {
+              <option [value]="currency">{{ currency }}</option>
+            }
+          </select>
+        </div>
+
+        <div class="form-group full-width">
+          <label for="description">Descripción</label>
+          <textarea
+            id="description"
+            formControlName="description"
+            rows="4"
+            [maxlength]="2000"
+          ></textarea>
+          <app-field-error [control]="form.controls.description" />
+        </div>
+
+        <div class="form-group full-width">
+          <label>Imágenes de la propiedad</label>
+          <app-property-images-uploader
+            [propertyId]="propertyId"
+            (imagesUpdated)="onImagesUpdated($event)"
+          />
+        </div>
+      </div>
+
+      <div class="form-actions">
+        <button type="button" class="btn-secondary" (click)="onCancel()" [disabled]="saving">
+          Cancelar
+        </button>
+        <button type="submit" class="btn-primary" [disabled]="form.invalid || saving">
+          {{ saving ? 'Guardando...' : isEditMode ? 'Actualizar' : 'Crear propiedad' }}
+        </button>
+      </div>
+    </form>
+  }
+</div>

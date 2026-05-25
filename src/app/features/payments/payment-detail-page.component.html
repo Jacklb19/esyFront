@@ -1,0 +1,62 @@
+<div class="portal-page">
+  <header class="portal-page__header">
+    <div>
+      <a
+        class="back-link"
+        [routerLink]="['/payments']"
+        [queryParams]="payment ? { contractId: payment.contractId } : {}"
+      >
+        ← Pagos
+      </a>
+      <h1>Detalle del pago</h1>
+    </div>
+    @if (payment) {
+      <a class="btn-secondary" [routerLink]="['/contracts', payment.contractId]">Ver contrato</a>
+    }
+  </header>
+
+  @if (errorMessage) {
+    <div class="alert alert-error">{{ errorMessage }}</div>
+  }
+
+  @if (loading) {
+    <div class="loading-state">Cargando pago...</div>
+  } @else if (payment) {
+    <section class="card detail-card">
+      <div class="info-grid">
+        <div class="info-item">
+          <span class="info-label">ID</span>
+          <span class="info-value">#{{ payment.id }}</span>
+        </div>
+        <div class="info-item">
+          <span class="info-label">Contrato</span>
+          <span class="info-value">#{{ payment.contractId }}</span>
+        </div>
+        <div class="info-item">
+          <span class="info-label">Mes de pago</span>
+          <span class="info-value">{{ payment.paymentMonth }}</span>
+        </div>
+        <div class="info-item">
+          <span class="info-label">Monto</span>
+          <span class="info-value">{{ payment.amount | number }} {{ payment.currency }}</span>
+        </div>
+        <div class="info-item">
+          <span class="info-label">Fecha de pago</span>
+          <span class="info-value">{{ payment.paymentDate }}</span>
+        </div>
+        <div class="info-item">
+          <span class="info-label">Estado</span>
+          <span class="status-badge" [class]="getStatusClass(payment.status)">{{ payment.status }}</span>
+        </div>
+        @if (payment.status === 'LATE') {
+          <div class="info-item late-fee">
+            <span class="info-label">Mora</span>
+            <span class="info-value">
+              {{ payment.lateFeeAmount | number }} {{ payment.lateFeeCurrency }}
+            </span>
+          </div>
+        }
+      </div>
+    </section>
+  }
+</div>

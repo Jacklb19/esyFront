@@ -1,0 +1,53 @@
+<div class="portal-page">
+  <header class="portal-page__header">
+    <div>
+      <a class="back-link" (click)="goBack()" href="javascript:void(0)">← Volver al contrato</a>
+      <h1>Cancelar contrato</h1>
+      @if (contract) {
+        <p>Contrato #{{ contract.id }} — {{ contract.tenantName }}</p>
+      }
+    </div>
+  </header>
+
+  @if (errorMessage) {
+    <div class="alert alert-error">{{ errorMessage }}</div>
+  }
+  @if (successMessage) {
+    <div class="alert alert-success">{{ successMessage }}</div>
+  }
+
+  @if (loadingContract) {
+    <div class="loading-state">Cargando contrato...</div>
+  } @else if (contract && !errorMessage) {
+    <form class="card form-card" #cancelForm="ngForm" (ngSubmit)="onSubmit(cancelForm)" novalidate>
+      <p class="warning-text">
+        Esta acción cancelará el contrato. Indica el motivo de la cancelación.
+      </p>
+
+      <div class="form-group">
+        <label for="cancellationReason">Motivo de cancelación</label>
+        <textarea
+          id="cancellationReason"
+          name="cancellationReason"
+          rows="4"
+          required
+          minlength="10"
+          maxlength="500"
+          [(ngModel)]="cancellationReason"
+          #reasonCtrl="ngModel"
+          placeholder="Describe el motivo (mínimo 10 caracteres)"
+        ></textarea>
+        @if (reasonCtrl.invalid && reasonCtrl.touched) {
+          <span class="form-error">El motivo debe tener entre 10 y 500 caracteres.</span>
+        }
+      </div>
+
+      <div class="form-actions">
+        <button type="button" class="btn-secondary" (click)="goBack()">Volver</button>
+        <button type="submit" class="btn-danger" [disabled]="cancelForm.invalid || loading">
+          {{ loading ? 'Cancelando...' : 'Confirmar cancelación' }}
+        </button>
+      </div>
+    </form>
+  }
+</div>

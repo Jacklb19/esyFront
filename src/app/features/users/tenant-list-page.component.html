@@ -1,0 +1,58 @@
+<div class="portal-page">
+  <header class="portal-page__header">
+    <div>
+      <h1 class="font-serif">Tenants</h1>
+      <p>Tenants available for new contracts.</p>
+    </div>
+    <a routerLink="/contracts/new" class="btn-primary">+ New Contract</a>
+  </header>
+
+  @if (errorMessage) {
+    <div class="alert alert-error">{{ errorMessage }}</div>
+  }
+
+  <section class="portal-filters">
+    <div class="portal-filters__search">
+      <span class="portal-filters__search-icon" aria-hidden="true">⌕</span>
+      <input
+        type="search"
+        placeholder="Search tenant..."
+        [(ngModel)]="searchTerm"
+        (ngModelChange)="applyFilters()"
+      />
+    </div>
+  </section>
+
+  @if (loading) {
+    <div class="loading-state">Loading tenants...</div>
+  } @else {
+    <section class="portal-table-card">
+      <div class="table-responsive">
+        <table class="data-table">
+          <thead>
+            <tr>
+              <th>ID</th>
+              <th>Name</th>
+              <th>Email</th>
+              <th>Phone</th>
+            </tr>
+          </thead>
+          <tbody>
+            @for (tenant of filtered; track tenant.id) {
+              <tr>
+                <td>#{{ tenant.id }}</td>
+                <td>{{ tenant.fullName }}</td>
+                <td>{{ tenant.email }}</td>
+                <td>{{ tenant.phone || '—' }}</td>
+              </tr>
+            } @empty {
+              <tr>
+                <td colspan="4" class="empty-state">No tenants found.</td>
+              </tr>
+            }
+          </tbody>
+        </table>
+      </div>
+    </section>
+  }
+</div>

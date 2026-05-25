@@ -1,0 +1,83 @@
+<div class="portal-page">
+  <header class="portal-page__header">
+    <a routerLink="/marketplace" class="back-link">← Explorar</a>
+    @if (property) {
+      <h1 class="font-serif">{{ property.address }}</h1>
+      <p>{{ typeLabel(property.type) }} · {{ property.areaM2 }} m²</p>
+    }
+  </header>
+
+  @if (errorMessage && !property) {
+    <div class="alert alert-error">{{ errorMessage }}</div>
+  }
+  @if (successMessage) {
+    <div class="alert alert-success">{{ successMessage }}</div>
+  }
+
+  @if (loading) {
+    <div class="loading-state">Cargando propiedad...</div>
+  } @else if (property) {
+    @if (errorMessage) {
+      <div class="alert alert-error">{{ errorMessage }}</div>
+    }
+
+    <div class="detail-grid">
+      <section class="detail-card">
+        <h3 class="font-serif">Información</h3>
+        <p>{{ property.description }}</p>
+        <p>
+          <strong>Renta de referencia:</strong>
+          {{ property.referenceRentAmount | number }} {{ property.referenceRentCurrency }}
+        </p>
+        <p><strong>Propietario:</strong> {{ property.ownerName }}</p>
+        @if (canApply) {
+          <button type="button" class="btn-primary" (click)="openApplyModal()">
+            Solicitar arriendo
+          </button>
+        }
+      </section>
+
+      @if (imageFiles.length > 0) {
+        <section class="detail-card">
+          <h3 class="font-serif">Imágenes</h3>
+          <div class="marketplace-images">
+            @for (file of imageFiles; track file.id) {
+              <img [src]="file.url" [alt]="file.filename" />
+            }
+          </div>
+        </section>
+      }
+    </div>
+  }
+
+  @if (showApplyModal) {
+    <div class="modal-backdrop" (click)="closeApplyModal()">
+      <div class="modal-card" (click)="$event.stopPropagation()">
+        <h3 class="font-serif">Solicitar arriendo</h3>
+        <p>Envía un mensaje opcional al propietario.</p>
+        <textarea
+          [(ngModel)]="applicationMessage"
+          rows="4"
+          maxlength="1000"
+          placeholder="Ej.: Me interesa arrendar desde el próximo mes..."
+          class="filter-select"
+          style="width: 100%"
+        ></textarea>
+        @if (errorMessage) {
+          <div class="alert alert-error">{{ errorMessage }}</div>
+        }
+        <div class="modal-actions">
+          <button type="button" class="btn-secondary" (click)="closeApplyModal()">Cancelar</button>
+          <button
+            type="button"
+            class="btn-primary"
+            [disabled]="submitting"
+            (click)="submitApplication()"
+          >
+            {{ submitting ? 'Enviando...' : 'Enviar solicitud' }}
+          </button>
+        </div>
+      </div>
+    </div>
+  }
+</div>

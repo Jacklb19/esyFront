@@ -1,0 +1,48 @@
+.app-message {
+  font-size: 0.875rem;
+  color: var(--esy-text-muted);
+  padding: 0.25rem 1rem 0.75rem !important;
+}
+
+.modal-backdrop {
+  position: fixed;
+  inset: 0;
+  background: rgba(0, 0, 0, 0.4);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 200;
+  padding: 1rem;
+}
+
+.modal-card {
+  background: #fff;
+  border-radius: var(--esy-radius-sm);
+  padding: 1.5rem;
+  max-width: 480px;
+  width: 100%;
+}
+
+.modal-card--wide {
+  max-width: 640px;
+}
+
+.approve-form {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 0.75rem;
+}
+
+.approve-form label {
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+  font-size: 0.875rem;
+}
+
+.modal-actions {
+  display: flex;
+  gap: 0.5rem;
+  justify-content: flex-end;
+  margin-top: 1rem;
+}

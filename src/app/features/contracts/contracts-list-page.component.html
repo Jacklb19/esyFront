@@ -1,0 +1,128 @@
+<div class="portal-page">
+  <header class="portal-page__header">
+    <div>
+      <h1 class="font-serif">Contract Management</h1>
+      <p>Track leases, tenants, and contract lifecycle.</p>
+    </div>
+    @if (showNewContractButton) {
+      <a class="btn-primary" routerLink="/contracts/new">+ New Contract</a>
+    }
+  </header>
+
+  @if (errorMessage) {
+    <div class="alert alert-error">{{ errorMessage }}</div>
+  }
+
+  <section class="portal-filters">
+    <div class="portal-filters__row">
+      <div class="portal-filters__search">
+        <span class="portal-filters__search-icon" aria-hidden="true">⌕</span>
+        <input
+          type="search"
+          placeholder="Search tenant, property or ID..."
+          [(ngModel)]="searchTerm"
+          (keyup.enter)="onSearch()"
+        />
+      </div>
+      <div class="portal-filters__chips">
+        <button
+          type="button"
+          class="filter-chip"
+          [class.filter-chip--active]="!selectedStatus"
+          (click)="setStatus('')"
+        >
+          All
+        </button>
+        @for (opt of statusOptions; track opt.value) {
+          @if (opt.value) {
+            <button
+              type="button"
+              class="filter-chip"
+              [class.filter-chip--active]="selectedStatus === opt.value"
+              (click)="setStatus(opt.value)"
+            >
+              {{ opt.label }}
+            </button>
+          }
+        }
+      </div>
+    </div>
+  </section>
+
+  @if (loading) {
+    <div class="loading-state">Loading contracts...</div>
+  } @else {
+    <section class="portal-table-card">
+      <div class="table-responsive">
+        <table class="data-table">
+          <thead>
+            <tr>
+              <th>ID</th>
+              <th>Property</th>
+              <th>Tenant</th>
+              <th>Period</th>
+              <th>Monthly rent</th>
+              <th>Status</th>
+              <th>Actions</th>
+            </tr>
+          </thead>
+          <tbody>
+            @for (contract of paginatedContracts; track contract.id) {
+              <tr>
+                <td>#{{ contract.id }}</td>
+                <td>{{ contract.propertyAddress || '—' }}</td>
+                <td>{{ contract.tenantName }}</td>
+                <td>{{ contract.startDate }} — {{ contract.endDate }}</td>
+                <td>{{ contract.monthlyRentAmount | number }} {{ contract.monthlyRentCurrency }}</td>
+                <td>
+                  <span class="status-badge" [class]="getStatusClass(contract.status)">
+                    {{ contract.status }}
+                  </span>
+                </td>
+                <td class="actions-cell">
+                  <a class="btn-icon" [routerLink]="['/contracts', contract.id]" title="View">
+                    <app-icon name="view" />
+                  </a>
+                  @if (canCancel(contract) && showNewContractButton) {
+                    <a class="btn-icon" [routerLink]="['/contracts', contract.id, 'cancel']" title="Cancel"
+                      >✕</a
+                    >
+                  }
+                </td>
+              </tr>
+            } @empty {
+              <tr>
+                <td colspan="7" class="empty-state">No contracts found.</td>
+              </tr>
+            }
+          </tbody>
+        </table>
+      </div>
+      @if (filteredContracts.length > itemsPerPage) {
+        <div class="pagination">
+          <span class="pagination-info"
+            >{{ pageStart }}–{{ pageEnd }} of {{ filteredContracts.length }}</span
+          >
+          <div class="pagination-actions">
+            <button
+              type="button"
+              class="btn-secondary btn-sm"
+              (click)="previousPage()"
+              [disabled]="currentPage === 1"
+            >
+              Previous
+            </button>
+            <button
+              type="button"
+              class="btn-secondary btn-sm"
+              (click)="nextPage()"
+              [disabled]="currentPage >= totalPages"
+            >
+              Next
+            </button>
+          </div>
+        </div>
+      }
+    </section>
+  }
+</div>

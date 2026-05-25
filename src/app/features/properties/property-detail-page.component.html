@@ -1,0 +1,96 @@
+<div class="portal-page property-detail-page">
+  <header class="portal-page__header">
+    <div>
+      <button type="button" class="btn-secondary btn-back" (click)="goBack()">← Propiedades</button>
+      @if (property) {
+        <h1 class="font-serif">{{ property.address }}</h1>
+        <p>{{ typeLabel(property.type) }} · {{ property.areaM2 }} m²</p>
+      } @else if (!loading) {
+        <h1>Propiedad no encontrada</h1>
+      }
+    </div>
+    <div class="header-actions" style="display: flex; gap: 0.5rem">
+      @if (canApply) {
+        <a [routerLink]="marketplaceDetailLink" class="btn-primary">Solicitar arriendo</a>
+      }
+      @if (property && canManage) {
+        <a [routerLink]="['/properties', property.id, 'edit']" class="btn-primary">Editar</a>
+      }
+    </div>
+  </header>
+
+  @if (errorMessage) {
+    <div class="alert alert-error">{{ errorMessage }}</div>
+  }
+
+  @if (loading) {
+    <div class="loading-state">Cargando propiedad...</div>
+  } @else if (property) {
+    <div class="detail-grid">
+      <section class="card detail-main">
+        <div class="detail-meta">
+          <span class="status-badge" [class]="getStatusClass(property.status)">
+            {{ statusLabel(property.status) }}
+          </span>
+          <span class="detail-rent">
+            {{ property.referenceRentAmount | number: '1.0-0' }}
+            {{ property.referenceRentCurrency }}
+            <small>renta de referencia</small>
+          </span>
+        </div>
+
+        <dl class="detail-fields">
+          <div class="detail-field">
+            <dt>Dirección</dt>
+            <dd>{{ property.address }}</dd>
+          </div>
+          <div class="detail-field">
+            <dt>Tipo</dt>
+            <dd>{{ typeLabel(property.type) }}</dd>
+          </div>
+          <div class="detail-field">
+            <dt>Área</dt>
+            <dd>{{ property.areaM2 }} m²</dd>
+          </div>
+          <div class="detail-field">
+            <dt>Estado</dt>
+            <dd>{{ statusLabel(property.status) }}</dd>
+          </div>
+          <div class="detail-field">
+            <dt>Propietario</dt>
+            <dd>{{ property.ownerName }} <span class="muted">(ID {{ property.ownerId }})</span></dd>
+          </div>
+          <div class="detail-field full-width">
+            <dt>Descripción</dt>
+            <dd>{{ property.description || 'Sin descripción.' }}</dd>
+          </div>
+        </dl>
+      </section>
+
+      <section class="card detail-gallery">
+        <h2>Imágenes</h2>
+        @if (filesLoading) {
+          <p class="muted">Cargando archivos...</p>
+        } @else if (imageFiles.length > 0) {
+          <div class="gallery-grid">
+            @for (file of imageFiles; track file.id) {
+              <a class="gallery-item" [href]="file.url" target="_blank" rel="noopener">
+                <img [src]="file.url" [alt]="file.filename" loading="lazy" />
+              </a>
+            }
+          </div>
+        } @else if (files.length > 0) {
+          <ul class="file-list">
+            @for (file of files; track file.id) {
+              <li>
+                <a [href]="file.url" target="_blank" rel="noopener">{{ file.filename }}</a>
+              </li>
+            }
+          </ul>
+        } @else {
+          <p class="muted">No hay imágenes asociadas a esta propiedad.</p>
+        }
+      </section>
+    </div>
+  }
+</div>

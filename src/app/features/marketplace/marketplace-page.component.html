@@ -1,0 +1,55 @@
+<div class="portal-page marketplace-page">
+  <header class="portal-page__header">
+    <div>
+      <h1 class="font-serif">Explorar propiedades</h1>
+      <p>Propiedades disponibles para arrendar.</p>
+    </div>
+    <a routerLink="/my-applications" class="btn-secondary">Mis solicitudes</a>
+  </header>
+
+  @if (errorMessage) {
+    <div class="alert alert-error">{{ errorMessage }}</div>
+  }
+
+  <section class="portal-filters">
+    <div class="portal-filters__row">
+      <input
+        type="search"
+        [(ngModel)]="searchTerm"
+        (ngModelChange)="applyFilters()"
+        placeholder="Buscar por dirección, descripción..."
+        class="filter-select"
+        style="flex: 1"
+      />
+      <select [(ngModel)]="selectedType" (change)="applyFilters()" class="filter-select">
+        <option value="">Todos los tipos</option>
+        @for (type of propertyTypes; track type) {
+          <option [value]="type">{{ typeLabel(type) }}</option>
+        }
+      </select>
+    </div>
+  </section>
+
+  @if (loading) {
+    <div class="loading-state">Cargando propiedades...</div>
+  } @else {
+    <div class="marketplace-grid">
+      @for (property of filtered; track property.id) {
+        <article class="marketplace-card">
+          <h3>{{ property.address }}</h3>
+          <p class="marketplace-card__meta">
+            {{ typeLabel(property.type) }} · {{ property.areaM2 }} m²
+          </p>
+          <p class="marketplace-card__rent">
+            {{ property.referenceRentAmount | number }}
+            {{ property.referenceRentCurrency }} / mes (ref.)
+          </p>
+          <p class="marketplace-card__desc">{{ property.description }}</p>
+          <a [routerLink]="['/marketplace', property.id]" class="btn-primary btn-sm">Ver detalle</a>
+        </article>
+      } @empty {
+        <p class="empty-state">No hay propiedades disponibles en este momento.</p>
+      }
+    </div>
+  }
+</div>

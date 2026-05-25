@@ -1,0 +1,72 @@
+<div class="portal-page">
+  <header class="portal-page__header">
+    <div>
+      <h1 class="font-serif">Payments Report</h1>
+      <p>Filter by date range, property and tenant.</p>
+    </div>
+    <a routerLink="/reports/monthly-income" class="btn-secondary">Monthly income</a>
+  </header>
+
+  @if (errorMessage) {
+    <div class="alert alert-error">{{ errorMessage }}</div>
+  }
+
+  <section class="portal-filters">
+    <div class="portal-filters__row">
+      <input type="date" [(ngModel)]="startDate" class="filter-select" />
+      <input type="date" [(ngModel)]="endDate" class="filter-select" />
+      <select [(ngModel)]="propertyId" class="filter-select">
+        <option value="">All properties</option>
+        @for (property of properties; track property.id) {
+          <option [ngValue]="property.id">{{ property.address }}</option>
+        }
+      </select>
+      <select [(ngModel)]="tenantId" class="filter-select">
+        <option value="">All tenants</option>
+        @for (tenant of tenants; track tenant.id) {
+          <option [ngValue]="tenant.id">{{ tenant.fullName }}</option>
+        }
+      </select>
+      <button type="button" class="btn-primary" (click)="runReport()" [disabled]="loading">
+        {{ loading ? 'Generating...' : 'Generate report' }}
+      </button>
+    </div>
+  </section>
+
+  @if (loading) {
+    <div class="loading-state">Generating report...</div>
+  } @else {
+    <section class="portal-table-card">
+      <div class="table-responsive">
+        <table class="data-table">
+          <thead>
+            <tr>
+              <th>Contract</th>
+              <th>Tenant</th>
+              <th>Property</th>
+              <th>Month</th>
+              <th>Paid</th>
+              <th>Late fee</th>
+            </tr>
+          </thead>
+          <tbody>
+            @for (row of rows; track row.contractId + row.paymentMonth) {
+              <tr>
+                <td>#{{ row.contractId }}</td>
+                <td>{{ row.tenantName }}</td>
+                <td>{{ row.propertyAddress }}</td>
+                <td>{{ row.paymentMonth }}</td>
+                <td>{{ row.paidAmount | currencyCo: row.currency }}</td>
+                <td>{{ row.lateFeeAmount | currencyCo: row.currency }}</td>
+              </tr>
+            } @empty {
+              <tr>
+                <td colspan="6" class="empty-state">No data for selected filters.</td>
+              </tr>
+            }
+          </tbody>
+        </table>
+      </div>
+    </section>
+  }
+</div>

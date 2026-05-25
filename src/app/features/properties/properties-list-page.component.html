@@ -1,0 +1,163 @@
+<div class="portal-page properties-page">
+  <header class="portal-page__header">
+    <div>
+      <h1 class="font-serif">Properties Directory</h1>
+      <p>Manage and monitor your rental inventory.</p>
+    </div>
+    @if (showNewPropertyButton) {
+      <a routerLink="/properties/new" class="btn-primary">+ New Property</a>
+    }
+  </header>
+
+  @if (errorMessage) {
+    <div class="alert alert-error">{{ errorMessage }}</div>
+  }
+  @if (successMessage) {
+    <div class="alert alert-success">{{ successMessage }}</div>
+  }
+
+  <section class="portal-filters">
+    <div class="portal-filters__row">
+      <div class="portal-filters__search">
+        <app-icon name="search" class="portal-filters__search-icon" />
+        <input
+          type="search"
+          [(ngModel)]="searchTerm"
+          (keyup.enter)="onSearch()"
+          placeholder="Search by ID, Address, or Type..."
+          maxlength="100"
+        />
+      </div>
+      <div class="portal-filters__chips">
+        <span class="portal-filters__chips-label">Filter:</span>
+        <button
+          type="button"
+          class="filter-chip"
+          [class.filter-chip--active]="!selectedStatus"
+          (click)="setStatusFilter('')"
+        >
+          All
+        </button>
+        <button
+          type="button"
+          class="filter-chip"
+          [class.filter-chip--active]="selectedStatus === 'AVAILABLE'"
+          (click)="setStatusFilter('AVAILABLE')"
+        >
+          <span class="filter-chip__dot filter-chip__dot--available"></span>
+          Available
+        </button>
+        <button
+          type="button"
+          class="filter-chip"
+          [class.filter-chip--active]="selectedStatus === 'RENTED'"
+          (click)="setStatusFilter('RENTED')"
+        >
+          <span class="filter-chip__dot filter-chip__dot--occupied"></span>
+          Rented
+        </button>
+      </div>
+      <select [(ngModel)]="selectedType" (change)="onSearch()" class="filter-select">
+        <option value="">All types</option>
+        @for (type of propertyTypes; track type) {
+          <option [value]="type">{{ typeLabel(type) }}</option>
+        }
+      </select>
+    </div>
+  </section>
+
+  @if (loading) {
+    <div class="loading-state">Loading properties...</div>
+  } @else {
+    <section class="portal-table-card">
+      <div class="table-responsive">
+        <table class="data-table">
+          <thead>
+            <tr>
+              <th>ID</th>
+              <th>Property</th>
+              <th>Type</th>
+              <th>Rent</th>
+              <th>Status</th>
+              <th>Actions</th>
+            </tr>
+          </thead>
+          <tbody>
+            @for (property of paginatedProperties; track property.id) {
+              <tr>
+                <td>#{{ property.id }}</td>
+                <td>
+                  <div class="property-cell">
+                    <div class="property-cell__thumb" aria-hidden="true"></div>
+                    <div>
+                      <a [routerLink]="['/properties', property.id]" class="property-cell__title">
+                        {{ property.address }}
+                      </a>
+                      <span class="property-cell__sub">{{ property.ownerName }}</span>
+                    </div>
+                  </div>
+                </td>
+                <td>
+                  <span class="type-pill">{{ typeLabel(property.type) }}</span>
+                </td>
+                <td>
+                  {{ property.referenceRentAmount | number: '1.0-0' }}
+                  {{ property.referenceRentCurrency }}
+                </td>
+                <td>
+                  <span class="status-badge" [class]="getStatusClass(property.status)">
+                    {{ statusLabel(property.status) }}
+                  </span>
+                </td>
+                <td class="actions-cell">
+                  <button type="button" class="btn-icon" title="View" (click)="viewProperty(property.id)">
+                    <app-icon name="view" />
+                  </button>
+                  @if (canManage) {
+                    <a
+                      [routerLink]="['/properties', property.id, 'edit']"
+                      class="btn-icon"
+                      title="Edit"
+                    >
+                      <app-icon name="edit" />
+                    </a>
+                  }
+                </td>
+              </tr>
+            } @empty {
+              <tr>
+                <td colspan="6" class="empty-state">No properties found.</td>
+              </tr>
+            }
+          </tbody>
+        </table>
+      </div>
+      @if (filteredProperties.length > 0) {
+        <div class="pagination">
+          <span class="pagination-info">
+            Showing {{ pageStart }}–{{ pageEnd }} of {{ filteredProperties.length }}
+          </span>
+          <div class="pagination-controls">
+            <button
+              type="button"
+              class="btn-secondary btn-sm"
+              [disabled]="currentPage <= 1"
+              (click)="previousPage()"
+            >
+              Previous
+            </button>
+            <span class="pagination-page">{{ currentPage }} / {{ totalPages }}</span>
+            <button
+              type="button"
+              class="btn-secondary btn-sm"
+              [disabled]="currentPage >= totalPages"
+              (click)="nextPage()"
+            >
+              Next
+            </button>
+          </div>
+        </div>
+      }
+    </section>
+  }
+</div>

@@ -1,0 +1,116 @@
+<div class="dashboard-content">
+  <div class="dashboard-header">
+    <h2>Overview</h2>
+    <p>Welcome back. Here is your portfolio summary.</p>
+  </div>
+  <div class="stats-grid">
+    <div class="stat-card">
+      <div class="stat-icon">
+        <!-- Icon for properties -->
+        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+          <rect x="3" y="5" width="18" height="14" rx="2"/>
+          <path d="M7 10h10" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
+          <path d="M9 15h6" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
+        </svg>
+      </div>
+      <div class="stat-info">
+        <p class="stat-label">TOTAL PROPERTIES</p>
+        <h3 class="stat-value">45</h3>
+      </div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-icon">
+        <!-- Icon for contracts -->
+        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+          <rect x="2" y="4" width="20" height="16" rx="4"/>
+          <line x1="8" y1="8" x2="16" y2="8" stroke="currentColor" stroke-width="2"/>
+          <line x1="8" y1="12" x2="16" y2="12" stroke="currentColor" stroke-width="2"/>
+          <line x1="8" y1="16" x2="16" y2="16" stroke="currentColor" stroke-width="2"/>
+        </svg>
+      </div>
+      <div class="stat-info">
+        <p class="stat-label">ACTIVE CONTRACTS</p>
+        <h3 class="stat-value">38</h3>
+      </div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-icon">
+        <!-- Icon for payments -->
+        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+          <path d="M12 2L2 7l10 5 10-5-10-5zM2 17l10 5 10-5M2 12l10 5 10-5" stroke="currentColor" stroke-width="2" fill="none"/>
+        </svg>
+      </div>
+      <div class="stat-info">
+        <p class="stat-label">PENDING PAYMENTS</p>
+        <h3 class="stat-value">$8,200</h3>
+      </div>
+    </div>
+  </div>
+  <div class="activities-actions">
+    <div class="recent-activities">
+      <div class="section-header">
+        <h3>Recent Activities</h3>
+        <button class="btn-secondary">View All</button>
+      </div>
+      <div class="table-responsive">
+        <table class="activities-table">
+          <thead>
+            <tr>
+              <th>Property</th>
+              <th>Details</th>
+              <th>Date</th>
+              <th>Status</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td>Maple Grove Apartments</td>
+              <td>Contract Started</td>
+              <td>Today</td>
+              <td><span class="status status-active">Active</span></td>
+            </tr>
+            <tr>
+              <td>Oak Street Houses</td>
+              <td>Payment Received</td>
+              <td>Yesterday</td>
+              <td><span class="status status-paid">Paid</span></td>
+            </tr>
+            <tr>
+              <td>Pine View Condos</td>
+              <td>Maintenance Completed</td>
+              <td>2 days ago</td>
+              <td><span class="status status-resolved">Resolved</span></td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+    <div class="quick-actions">
+      <h3>Quick Actions</h3>
+      <div class="actions-grid">
+        <button class="action-btn">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <rect x="2" y="4" width="20" height="16" rx="4"/>
+            <line x1="8" y1="8" x2="16" y2="8" stroke="currentColor" stroke-width="2"/>
+            <line x1="8" y1="12" x2="16" y2="12" stroke="currentColor" stroke-width="2"/>
+            <line x1="8" y1="16" x2="16" y2="16" stroke="currentColor" stroke-width="2"/>
+          </svg>
+          <span>New Contract</span>
+        </button>
+        <button class="action-btn">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <circle cx="12" cy="12" r="10" stroke="currentColor" stroke-width="2"/>
+            <path d="M12 8v8M8 12h8" stroke="currentColor" stroke-width="2"/>
+          </svg>
+          <span>Record Payment</span>
+        </button>
+        <button class="action-btn">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <path d="M12 4v16m8-8H4" stroke="currentColor" stroke-width="2"/>
+          </svg>
+          <span>New Maintenance</span>
+        </button>
+      </div>
+    </div>
+  </div>
+</div>

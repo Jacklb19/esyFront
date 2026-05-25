@@ -1,0 +1,50 @@
+<aside class="portal-sidebar">
+  <div class="portal-sidebar__brand">
+    <h1 class="font-serif">EsyRent</h1>
+    <p>{{ role === 'TENANT' ? 'Portal inquilino' : 'Portal de gestión' }}</p>
+  </div>
+
+  <nav class="portal-sidebar__nav">
+    @for (link of navLinks; track link.path) {
+      <a
+        [routerLink]="link.path"
+        routerLinkActive="portal-sidebar__link--active"
+        [routerLinkActiveOptions]="{ exact: link.path === '/dashboard' || link.path === '/dashboard/tenant' }"
+        class="portal-sidebar__link"
+      >
+        <app-icon [name]="link.icon" class="portal-sidebar__icon" />
+        {{ link.label }}
+      </a>
+    }
+  </nav>
+
+  <div class="portal-sidebar__actions">
+    @if (showPropertyActions) {
+      <a routerLink="/properties/new" class="portal-sidebar__cta">
+        <app-icon name="plus" size="sm" />
+        Nueva propiedad
+      </a>
+    }
+
+    <div class="portal-sidebar__footer-links">
+      <a routerLink="/profile" class="portal-sidebar__link portal-sidebar__link--compact">
+        <app-icon name="settings" size="sm" />
+        Ajustes
+      </a>
+      <button type="button" class="portal-sidebar__link portal-sidebar__link--compact" (click)="logout()">
+        <app-icon name="logout" size="sm" />
+        Salir
+      </button>
+    </div>
+
+    @if (user) {
+      <div class="portal-sidebar__user">
+        <img [src]="assets.userAvatar" alt="" class="portal-sidebar__avatar" />
+        <div>
+          <strong [title]="user.fullName">{{ user.fullName }}</strong>
+          <p [title]="user.email">{{ user.email }}</p>
+        </div>
+      </div>
+    }
+  </div>
+</aside>

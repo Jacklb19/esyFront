@@ -1,0 +1,137 @@
+.portal-sidebar {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: var(--esy-sidebar-width);
+  height: 100vh;
+  background: var(--esy-bg-sidebar);
+  border-right: 1px solid var(--esy-border-nav);
+  display: flex;
+  flex-direction: column;
+  padding: 1.5rem 1rem;
+  z-index: 100;
+}
+
+.portal-sidebar__brand h1 {
+  margin: 0;
+  font-size: 1.5rem;
+  font-weight: 700;
+  color: var(--esy-primary);
+}
+
+.portal-sidebar__brand p {
+  margin: 0.25rem 0 1.5rem;
+  font-size: 0.875rem;
+  color: var(--esy-text-muted);
+}
+
+.portal-sidebar__nav {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+  flex: 1;
+}
+
+.portal-sidebar__link {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  padding: 0.75rem 1rem;
+  border-radius: var(--esy-radius-sm);
+  color: var(--esy-text-muted);
+  font-size: 0.875rem;
+  font-weight: 500;
+  border: none;
+  background: transparent;
+  width: 100%;
+  text-align: left;
+  cursor: pointer;
+}
+
+.portal-sidebar__link:hover {
+  background: rgba(234, 226, 218, 0.35);
+}
+
+.portal-sidebar__link--active {
+  background: var(--esy-nav-active);
+  color: var(--esy-primary);
+  font-weight: 700;
+}
+
+.portal-sidebar__link--compact {
+  padding: 0.5rem 1rem;
+}
+
+.portal-sidebar__icon {
+  flex-shrink: 0;
+  color: currentColor;
+  opacity: 0.85;
+}
+
+.portal-sidebar__actions {
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+  padding-top: 1.5rem;
+}
+
+.portal-sidebar__cta {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  padding: 0.75rem 1rem;
+  background: var(--esy-primary);
+  color: #fff;
+  border-radius: var(--esy-radius-sm);
+  font-weight: 500;
+  font-size: 1rem;
+}
+
+.portal-sidebar__footer-links {
+  border-top: 1px solid var(--esy-border-nav);
+  padding-top: 1rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+}
+
+.portal-sidebar__user {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  padding: 0 1rem;
+  min-width: 0;
+}
+
+.portal-sidebar__user > div {
+  min-width: 0;
+  flex: 1;
+  overflow: hidden;
+}
+
+.portal-sidebar__avatar {
+  width: 40px;
+  height: 40px;
+  border-radius: 999px;
+  border: 1px solid var(--esy-border-nav);
+  object-fit: cover;
+}
+
+.portal-sidebar__user strong {
+  display: block;
+  font-size: 0.875rem;
+  color: var(--esy-text);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.portal-sidebar__user p {
+  margin: 0.15rem 0 0;
+  font-size: 0.75rem;
+  color: var(--esy-text-muted);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}

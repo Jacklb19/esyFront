@@ -1,0 +1,77 @@
+<div class="portal-page">
+  <header class="portal-page__header">
+    <div>
+      <h1 class="font-serif">Mis solicitudes</h1>
+      <p>Estado de tus solicitudes de arriendo.</p>
+    </div>
+    <a routerLink="/marketplace" class="btn-primary">Explorar propiedades</a>
+  </header>
+
+  @if (errorMessage) {
+    <div class="alert alert-error">{{ errorMessage }}</div>
+  }
+  @if (successMessage) {
+    <div class="alert alert-success">{{ successMessage }}</div>
+  }
+
+  @if (loading) {
+    <div class="loading-state">Cargando solicitudes...</div>
+  } @else {
+    <section class="portal-table-card">
+      <div class="table-responsive">
+        <table class="data-table">
+          <thead>
+            <tr>
+              <th>Propiedad</th>
+              <th>Estado</th>
+              <th>Enviada</th>
+              <th>Contrato</th>
+              <th>Acciones</th>
+            </tr>
+          </thead>
+          <tbody>
+            @for (app of applications; track app.id) {
+              <tr>
+                <td>{{ app.propertyAddress }}</td>
+                <td>
+                  <span class="status-badge" [class]="statusClass(app.status)">{{
+                    statusLabel(app.status)
+                  }}</span>
+                </td>
+                <td>{{ app.submittedAt | dateCo }}</td>
+                <td>
+                  @if (app.contractId) {
+                    <a [routerLink]="['/contracts', app.contractId]">#{{ app.contractId }}</a>
+                  } @else {
+                    —
+                  }
+                </td>
+                <td>
+                  @if (app.status === 'PENDING') {
+                    <button
+                      type="button"
+                      class="btn-secondary btn-sm"
+                      [disabled]="cancellingId === app.id"
+                      (click)="cancel(app)"
+                    >
+                      Cancelar
+                    </button>
+                  }
+                  @if (app.rejectionReason) {
+                    <span class="text-muted" [title]="app.rejectionReason">Motivo rechazo</span>
+                  }
+                </td>
+              </tr>
+            } @empty {
+              <tr>
+                <td colspan="5" class="empty-state">
+                  No tienes solicitudes. <a routerLink="/marketplace">Explorar propiedades</a>
+                </td>
+              </tr>
+            }
+          </tbody>
+        </table>
+      </div>
+    </section>
+  }
+</div>

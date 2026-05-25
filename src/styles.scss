@@ -1,1 +1,316 @@
-/* You can add global styles to this file, and also import other style files */
+:root {
+  --esy-primary: #c2652a;
+  --esy-primary-dark: #9e4f1f;
+  --esy-accent: #e08850;
+  --esy-bg: #faf5ee;
+  --esy-bg-panel: #f6f0e8;
+  --esy-bg-sidebar: #faf5ee;
+  --esy-bg-input: #faf5ee;
+  --esy-bg-brand: #ece6dc;
+  --esy-surface: #ffffff;
+  --esy-text: #3a302a;
+  --esy-text-muted: #605850;
+  --esy-text-soft: #9a9088;
+  --esy-border: #d8d0c8;
+  --esy-border-soft: rgba(216, 208, 200, 0.3);
+  --esy-border-nav: rgba(216, 208, 200, 0.6);
+  --esy-nav-active: rgba(234, 226, 218, 0.5);
+  --esy-badge-warn-bg: #fce0e0;
+  --esy-badge-warn-text: #3a2020;
+  --esy-badge-neutral-bg: #ece6dc;
+  --esy-success-bg: #d1fae5;
+  --esy-success-text: #065f46;
+  --esy-pending-bg: #fce0e0;
+  --esy-pending-text: #8c3c3c;
+  --esy-radius-sm: 8px;
+  --esy-radius-md: 12px;
+  --esy-shadow-card: 0 2px 8px rgba(58, 48, 42, 0.04);
+  --esy-shadow-auth: 0 2px 16px rgba(58, 48, 42, 0.04);
+  --esy-font-serif: 'EB Garamond', Georgia, serif;
+  --esy-font-sans: 'Manrope', system-ui, sans-serif;
+  --esy-sidebar-width: 256px;
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html,
+body {
+  margin: 0;
+  min-height: 100%;
+  font-family: var(--esy-font-sans);
+  color: var(--esy-text);
+  background: var(--esy-bg);
+}
+
+a {
+  color: var(--esy-primary);
+  text-decoration: none;
+}
+
+button,
+input,
+select,
+textarea {
+  font: inherit;
+}
+
+.font-serif {
+  font-family: var(--esy-font-serif);
+}
+
+.btn-primary,
+.btn-secondary,
+.btn-danger {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  border: none;
+  border-radius: var(--esy-radius-sm);
+  padding: 0.75rem 1rem;
+  cursor: pointer;
+  font-weight: 500;
+  transition: 0.2s ease;
+}
+
+.btn-primary {
+  background: var(--esy-primary);
+  color: #fff;
+  box-shadow: 0 1px 1px rgba(0, 0, 0, 0.05);
+}
+
+.btn-primary:hover {
+  background: var(--esy-primary-dark);
+}
+
+.btn-primary:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
+.btn-secondary {
+  background: var(--esy-surface);
+  color: var(--esy-text);
+  border: 1px solid var(--esy-border);
+}
+
+.btn-danger {
+  background: #dc2626;
+  color: #fff;
+}
+
+.card {
+  background: var(--esy-surface);
+  border: 1px solid var(--esy-border-soft);
+  border-radius: var(--esy-radius-md);
+  box-shadow: var(--esy-shadow-card);
+}
+
+.form-group {
+  display: flex;
+  flex-direction: column;
+  gap: 0.35rem;
+  margin-bottom: 1rem;
+}
+
+.form-group label {
+  font-size: 0.875rem;
+  color: var(--esy-text);
+}
+
+.form-group input,
+.form-group select,
+.form-group textarea {
+  border: 1px solid var(--esy-border);
+  border-radius: var(--esy-radius-sm);
+  padding: 0.65rem 0.75rem;
+  background: var(--esy-bg-input);
+  color: var(--esy-text);
+}
+
+.form-group input:focus,
+.form-group select:focus,
+.form-group textarea:focus {
+  outline: 2px solid rgba(194, 101, 42, 0.2);
+  border-color: var(--esy-primary);
+}
+
+.form-error {
+  color: #dc2626;
+  font-size: 0.8rem;
+}
+
+.alert {
+  padding: 0.75rem 1rem;
+  border-radius: var(--esy-radius-sm);
+  margin-bottom: 1rem;
+}
+
+.alert-error {
+  background: #fef2f2;
+  color: #dc2626;
+  border: 1px solid #fecaca;
+}
+
+.alert-success {
+  background: #ecfdf5;
+  color: var(--esy-success-text);
+  border: 1px solid #a7f3d0;
+}
+
+.status-badge {
+  display: inline-flex;
+  padding: 0.25rem 0.65rem;
+  border-radius: 999px;
+  font-size: 0.75rem;
+  font-weight: 600;
+}
+
+.status-paid,
+.status-active,
+.status-available,
+.status-resolved,
+.status-completed {
+  background: var(--esy-success-bg);
+  color: var(--esy-success-text);
+}
+
+.status-pending,
+.status-open,
+.status-late,
+.status-in-progress {
+  background: #fef3c7;
+  color: #92400e;
+}
+
+.status-cancelled,
+.status-expired {
+  background: #f3f4f6;
+  color: #4b5563;
+}
+
+.status-pending-sign {
+  background: var(--esy-pending-bg);
+  color: var(--esy-pending-text);
+}
+
+.table-responsive {
+  overflow-x: auto;
+}
+
+.data-table {
+  width: 100%;
+  border-collapse: collapse;
+}
+
+.data-table th,
+.data-table td {
+  padding: 0.85rem 1rem;
+  border-bottom: 1px solid var(--esy-border-soft);
+  text-align: left;
+}
+
+.data-table th {
+  font-size: 0.7rem;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  color: var(--esy-text-muted);
+  font-weight: 600;
+}
+
+.page-shell {
+  padding: 3rem;
+  max-width: 1280px;
+}
+
+.page-header h1 {
+  margin: 0;
+  font-family: var(--esy-font-serif);
+  font-size: 2.25rem;
+  font-weight: 500;
+  letter-spacing: -0.02em;
+  color: var(--esy-text);
+}
+
+.page-header p {
+  margin: 0.5rem 0 0;
+  color: var(--esy-text-muted);
+  font-size: 1.125rem;
+}
+
+.stats-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+  gap: 1.5rem;
+  margin-bottom: 2rem;
+}
+
+.stat-card {
+  background: var(--esy-bg-panel);
+  border: 1px solid var(--esy-border-soft);
+  border-radius: var(--esy-radius-md);
+  padding: 2rem;
+  box-shadow: var(--esy-shadow-card);
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  min-height: 202px;
+}
+
+.stat-card .stat-label {
+  margin: 0;
+  font-size: 0.875rem;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  color: var(--esy-text-muted);
+}
+
+.stat-card .stat-value {
+  margin: 0.25rem 0 0;
+  font-family: var(--esy-font-serif);
+  font-size: 2.25rem;
+  font-weight: 600;
+  color: var(--esy-text);
+}
+
+.empty-state {
+  text-align: center;
+  padding: 3rem 1rem;
+  color: var(--esy-text-muted);
+}
+
+.filters-bar {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+  margin-bottom: 1rem;
+}
+
+.filters-bar input,
+.filters-bar select {
+  min-width: 180px;
+  border: 1px solid var(--esy-border);
+  border-radius: var(--esy-radius-sm);
+  padding: 0.55rem 0.75rem;
+  background: var(--esy-bg-input);
+}
+
+.loading-state {
+  padding: 2rem;
+  text-align: center;
+  color: var(--esy-text-muted);
+}
+
+.panel-card {
+  background: var(--esy-bg-panel);
+  border: 1px solid var(--esy-border-soft);
+  border-radius: var(--esy-radius-md);
+  padding: 1.5rem;
+  box-shadow: var(--esy-shadow-card);
+}
+
+@import 'app/shared/styles/portal-pages.scss';

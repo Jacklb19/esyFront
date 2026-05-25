@@ -1,0 +1,125 @@
+<div class="portal-page">
+  <header class="portal-page__header">
+    <div>
+      <a routerLink="/payments" class="back-link">← Pagos</a>
+      <h1>Nuevo pago</h1>
+      <p>Registra un pago de arrendamiento.</p>
+    </div>
+  </header>
+
+  @if (errorMessage) {
+    <div class="alert alert-error">{{ errorMessage }}</div>
+  }
+  @if (contractBlocked && blockMessage) {
+    <div class="alert alert-error">{{ blockMessage }}</div>
+  }
+
+  @if (loadingRefs) {
+    <div class="loading-state">Cargando contratos...</div>
+  } @else {
+    <form class="card form-card" #paymentForm="ngForm" (ngSubmit)="onSubmit(paymentForm)" novalidate>
+      <div class="form-grid">
+        <div class="form-group">
+          <label for="contractId">Contrato</label>
+          <select
+            id="contractId"
+            name="contractId"
+            required
+            [(ngModel)]="contractId"
+            #contractIdCtrl="ngModel"
+            (ngModelChange)="onContractChange()"
+            [disabled]="contractBlocked"
+          >
+            <option [ngValue]="0" disabled>Selecciona un contrato</option>
+            @for (c of contracts; track c.id) {
+              <option [ngValue]="c.id">
+                #{{ c.id }} — {{ c.tenantName }} ({{ c.propertyAddress || 'Sin dirección' }})
+              </option>
+            }
+          </select>
+          @if (contractIdCtrl.invalid && contractIdCtrl.touched) {
+            <span class="form-error">El contrato es obligatorio.</span>
+          }
+        </div>
+
+        <div class="form-group">
+          <label for="paymentMonth">Mes de pago</label>
+          <input
+            id="paymentMonth"
+            name="paymentMonth"
+            type="month"
+            required
+            [(ngModel)]="paymentMonth"
+            #paymentMonthCtrl="ngModel"
+            (ngModelChange)="onPaymentMonthChange()"
+            [disabled]="contractBlocked"
+          />
+          @if (duplicateMonthError) {
+            <span class="form-error">{{ duplicateMonthError }}</span>
+          } @else if (paymentMonthCtrl.invalid && paymentMonthCtrl.touched) {
+            <span class="form-error">El mes de pago es obligatorio.</span>
+          }
+        </div>
+
+        <div class="form-group">
+          <label for="amount">Monto</label>
+          <input
+            id="amount"
+            name="amount"
+            type="number"
+            required
+            min="1"
+            [(ngModel)]="amount"
+            #amountCtrl="ngModel"
+            [disabled]="contractBlocked"
+          />
+          @if (amountCtrl.invalid && amountCtrl.touched) {
+            <span class="form-error">Ingresa un monto válido mayor a 0.</span>
+          }
+        </div>
+
+        <div class="form-group">
+          <label for="currency">Moneda</label>
+          <select
+            id="currency"
+            name="currency"
+            required
+            [(ngModel)]="currency"
+            [disabled]="contractBlocked"
+          >
+            <option value="COP">COP</option>
+            <option value="USD">USD</option>
+            <option value="EUR">EUR</option>
+          </select>
+        </div>
+
+        <div class="form-group">
+          <label for="paymentDate">Fecha de pago</label>
+          <input
+            id="paymentDate"
+            name="paymentDate"
+            type="date"
+            required
+            [(ngModel)]="paymentDate"
+            #paymentDateCtrl="ngModel"
+            [disabled]="contractBlocked"
+          />
+          @if (paymentDateCtrl.invalid && paymentDateCtrl.touched) {
+            <span class="form-error">La fecha de pago es obligatoria.</span>
+          }
+        </div>
+      </div>
+
+      <div class="form-actions">
+        <button type="button" class="btn-secondary" (click)="onCancel()">Cancelar</button>
+        <button
+          type="submit"
+          class="btn-primary"
+          [disabled]="paymentForm.invalid || loading || contractBlocked || !!duplicateMonthError"
+        >
+          {{ loading ? 'Guardando...' : 'Registrar pago' }}
+        </button>
+      </div>
+    </form>
+  }
+</div>

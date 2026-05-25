@@ -1,0 +1,70 @@
+<div class="portal-page">
+  <header class="portal-page__header">
+    <div>
+      <h1 class="font-serif">User Management</h1>
+      <p>System users and roles (ADMIN only).</p>
+    </div>
+    <a routerLink="/users/tenants" class="btn-secondary">View tenants</a>
+  </header>
+
+  @if (errorMessage) {
+    <div class="alert alert-error">{{ errorMessage }}</div>
+  }
+
+  <section class="portal-filters">
+    <div class="portal-filters__row">
+      <div class="portal-filters__search">
+        <span class="portal-filters__search-icon" aria-hidden="true">⌕</span>
+        <input
+          type="search"
+          placeholder="Search name, email or phone..."
+          [(ngModel)]="searchTerm"
+          (ngModelChange)="applyFilters()"
+        />
+      </div>
+      <select [(ngModel)]="selectedRole" (ngModelChange)="applyFilters()" class="filter-select">
+        <option value="">All roles</option>
+        @for (role of roles; track role) {
+          <option [value]="role">{{ role }}</option>
+        }
+      </select>
+    </div>
+  </section>
+
+  @if (loading) {
+    <div class="loading-state">Loading users...</div>
+  } @else {
+    <section class="portal-table-card">
+      <div class="table-responsive">
+        <table class="data-table">
+          <thead>
+            <tr>
+              <th>ID</th>
+              <th>Name</th>
+              <th>Email</th>
+              <th>Phone</th>
+              <th>Role</th>
+            </tr>
+          </thead>
+          <tbody>
+            @for (user of filtered; track user.id) {
+              <tr>
+                <td>#{{ user.id }}</td>
+                <td>{{ user.fullName }}</td>
+                <td>{{ user.email }}</td>
+                <td>{{ user.phone || '—' }}</td>
+                <td>
+                  <span class="status-badge" [class]="roleClass(user.role)">{{ user.role }}</span>
+                </td>
+              </tr>
+            } @empty {
+              <tr>
+                <td colspan="5" class="empty-state">No users found.</td>
+              </tr>
+            }
+          </tbody>
+        </table>
+      </div>
+    </section>
+  }
+</div>

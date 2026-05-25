@@ -1,0 +1,18 @@
+@use './login-page.component.scss';
+
+.auth-card--tall {
+  max-height: none;
+}
+
+.auth-input-wrap select {
+  width: 100%;
+  border: 1px solid var(--esy-border);
+  border-radius: var(--esy-radius-sm);
+  background: var(--esy-bg-input);
+  padding: 0.7rem 1rem;
+  color: var(--esy-text);
+}
+
+.auth-input-wrap input:not([type='password']):not([type='email']) {
+  padding-left: 1rem;
+}

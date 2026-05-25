@@ -1,0 +1,106 @@
+<div class="portal-page">
+  <header class="portal-page__header">
+    <div>
+      <a routerLink="/contracts" class="back-link">← Contracts</a>
+      <h1 class="font-serif">Contract Details</h1>
+      @if (contract) {
+        <p>#{{ contract.id }} · {{ contract.tenantName }}</p>
+      }
+    </div>
+    <div class="header-actions" style="display: flex; gap: 0.5rem">
+      <a class="btn-secondary" [routerLink]="['/payments']" [queryParams]="{ contractId: contract?.id }">
+        Payments
+      </a>
+      <a class="btn-secondary" [routerLink]="['/maintenance']" [queryParams]="{ contractId: contract?.id }">
+        Maintenance
+      </a>
+      @if (canCancel) {
+        <a class="btn-danger" [routerLink]="['/contracts', contract?.id, 'cancel']">Cancel contract</a>
+      }
+    </div>
+  </header>
+
+  @if (errorMessage) {
+    <div class="alert alert-error">{{ errorMessage }}</div>
+  }
+
+  @if (loading) {
+    <div class="loading-state">Loading contract...</div>
+  } @else if (contract) {
+    <div class="detail-grid contract-detail-grid">
+      <section class="detail-card">
+        <h3 class="font-serif">Property details</h3>
+        <div class="property-preview-row">
+          <div class="property-cell__thumb" aria-hidden="true"></div>
+          <div>
+            <strong>{{ contract.propertyAddress || 'Property #' + contract.propertyId }}</strong>
+            <p class="property-cell__sub">Tenant: {{ contract.tenantName }}</p>
+          </div>
+        </div>
+        <div class="detail-row">
+          <span>Property ID</span>
+          <span>#{{ contract.propertyId }}</span>
+        </div>
+        <div class="detail-row">
+          <span>Tenant ID</span>
+          <span>#{{ contract.tenantId }}</span>
+        </div>
+      </section>
+
+      <section class="detail-card">
+        <h3 class="font-serif">Contract terms</h3>
+        <div class="detail-row">
+          <span>Start date</span>
+          <span>{{ contract.startDate }}</span>
+        </div>
+        <div class="detail-row">
+          <span>End date</span>
+          <span>{{ contract.endDate }}</span>
+        </div>
+        <div class="detail-row">
+          <span>Duration</span>
+          <span>{{ contract.durationMonths }} months</span>
+        </div>
+        <div class="detail-row">
+          <span>Monthly rent</span>
+          <span>{{ contract.monthlyRentAmount | number }} {{ contract.monthlyRentCurrency }}</span>
+        </div>
+        <div class="detail-row">
+          <span>Cutoff day</span>
+          <span>{{ contract.cutoffDay }}</span>
+        </div>
+        <div class="detail-row">
+          <span>Deposit</span>
+          <span>{{ contract.depositAmount | number }} {{ contract.depositCurrency }}</span>
+        </div>
+        <div class="detail-row">
+          <span>Status</span>
+          <span class="status-badge" [class]="getStatusClass(contract.status)">{{ statusLabel(contract.status) }}</span>
+        </div>
+        @if (contract.status === 'CANCELLED') {
+          <div class="detail-row">
+            <span>Cancellation reason</span>
+            <span>{{ contract.cancellationReason || '—' }}</span>
+          </div>
+          <div class="detail-row">
+            <span>Cancelled on</span>
+            <span>{{ contract.cancellationDate || '—' }}</span>
+          </div>
+        }
+      </section>
+    </div>
+
+    @if (files.length > 0) {
+      <section class="panel-card" style="margin-top: 1.5rem">
+        <h3 class="font-serif">Attachments</h3>
+        <ul class="file-list">
+          @for (file of files; track file.id) {
+            <li>
+              <a [href]="file.url" target="_blank" rel="noopener">{{ file.filename }}</a>
+            </li>
+          }
+        </ul>
+      </section>
+    }
+  }
+</div>

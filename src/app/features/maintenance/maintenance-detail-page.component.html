@@ -1,0 +1,108 @@
+<div class="portal-page">
+  <header class="portal-page__header">
+    <div>
+      <h1>Solicitud #{{ maintenance?.id ?? '—' }}</h1>
+      <p>Detalle, archivos adjuntos y avance de estado.</p>
+    </div>
+    <div class="header-actions">
+      @if (canAdvance) {
+        <button type="button" class="btn-primary" (click)="openAdvanceDialog()">Avanzar estado</button>
+      }
+      <a routerLink="/maintenance" class="btn-secondary">Volver</a>
+    </div>
+  </header>
+
+  @if (errorMessage) {
+    <div class="alert alert-error">{{ errorMessage }}</div>
+  }
+  @if (successMessage) {
+    <div class="alert alert-success">{{ successMessage }}</div>
+  }
+
+  @if (loading) {
+    <div class="loading-state">Cargando solicitud...</div>
+  } @else if (maintenance) {
+    <div class="detail-grid">
+      <section class="card detail-card">
+        <h2>Información</h2>
+        <dl class="detail-list">
+          <div>
+            <dt>Contrato</dt>
+            <dd>
+              @if (contract) {
+                <a [routerLink]="['/contracts', contract.id]">#{{ contract.id }} — {{ contract.propertyAddress }}</a>
+              } @else {
+                #{{ maintenance.contractId }}
+              }
+            </dd>
+          </div>
+          <div>
+            <dt>Categoría</dt>
+            <dd>{{ maintenance.category }}</dd>
+          </div>
+          <div>
+            <dt>Urgencia</dt>
+            <dd>
+              <span class="status-badge" [class]="urgencyClass(maintenance.urgency)">
+                {{ urgencyLabelText(maintenance.urgency) }}
+              </span>
+            </dd>
+          </div>
+          <div>
+            <dt>Estado</dt>
+            <dd>
+              <span class="status-badge" [class]="statusClass(maintenance.status)">
+                {{ statusLabel(maintenance.status) }}
+              </span>
+            </dd>
+          </div>
+          <div>
+            <dt>Abierta</dt>
+            <dd>{{ maintenance.openedAt | dateCo }}</dd>
+          </div>
+          @if (maintenance.closedAt) {
+            <div>
+              <dt>Cerrada</dt>
+              <dd>{{ maintenance.closedAt | dateCo }}</dd>
+            </div>
+          }
+          <div class="full-width">
+            <dt>Descripción</dt>
+            <dd>{{ maintenance.description }}</dd>
+          </div>
+        </dl>
+      </section>
+
+      <section class="card detail-card">
+        <div class="files-header">
+          <h2>Archivos</h2>
+          <label class="btn-secondary file-upload-btn">
+            {{ uploading ? 'Subiendo...' : 'Subir archivo' }}
+            <input type="file" hidden (change)="onFileSelected($event)" [disabled]="uploading" />
+          </label>
+        </div>
+        @if (files.length === 0) {
+          <p class="empty-inline">No hay archivos adjuntos.</p>
+        } @else {
+          <ul class="files-list">
+            @for (file of files; track file.id) {
+              <li>
+                <a [href]="file.url" target="_blank" rel="noopener">{{ file.filename }}</a>
+                <span>{{ file.uploadedAt | dateCo }}</span>
+              </li>
+            }
+          </ul>
+        }
+      </section>
+    </div>
+  }
+</div>
+
+@if (showAdvanceDialog && maintenance) {
+  <app-maintenance-advance-dialog
+    [maintenance]="maintenance"
+    [loading]="advancing"
+    (confirmed)="confirmAdvance()"
+    (cancelled)="closeAdvanceDialog()"
+  />
+}

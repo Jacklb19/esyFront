@@ -1,0 +1,22 @@
+.app-shell {
+  min-height: 100vh;
+  background: var(--esy-surface);
+}
+
+.app-main {
+  margin-left: var(--esy-sidebar-width);
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+}
+
+.app-content {
+  flex: 1;
+  background: var(--esy-surface);
+}
+
+@media (max-width: 900px) {
+  .app-main {
+    margin-left: 0;
+  }
+}

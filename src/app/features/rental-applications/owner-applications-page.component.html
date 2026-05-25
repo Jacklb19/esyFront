@@ -1,0 +1,152 @@
+<div class="portal-page">
+  <header class="portal-page__header">
+    <div>
+      <h1 class="font-serif">Solicitudes recibidas</h1>
+      <p>Revisa y responde solicitudes de arriendo.</p>
+    </div>
+  </header>
+
+  @if (errorMessage) {
+    <div class="alert alert-error">{{ errorMessage }}</div>
+  }
+  @if (successMessage) {
+    <div class="alert alert-success">{{ successMessage }}</div>
+  }
+
+  @if (loading) {
+    <div class="loading-state">Cargando solicitudes...</div>
+  } @else {
+    <section class="portal-table-card">
+      <div class="table-responsive">
+        <table class="data-table">
+          <thead>
+            <tr>
+              <th>Propiedad</th>
+              <th>Inquilino</th>
+              <th>Estado</th>
+              <th>Fecha</th>
+              <th>Acciones</th>
+            </tr>
+          </thead>
+          <tbody>
+            @for (app of applications; track app.id) {
+              <tr>
+                <td>{{ app.propertyAddress }}</td>
+                <td>{{ app.tenantName }}</td>
+                <td>
+                  <span class="status-badge" [class]="statusClass(app.status)">{{
+                    statusLabel(app.status)
+                  }}</span>
+                </td>
+                <td>{{ app.submittedAt | dateCo }}</td>
+                <td class="actions-cell">
+                  @if (app.status === 'PENDING') {
+                    <button type="button" class="btn-primary btn-sm" (click)="openApprove(app)">
+                      Aprobar
+                    </button>
+                    <button type="button" class="btn-secondary btn-sm" (click)="openReject(app)">
+                      Rechazar
+                    </button>
+                  }
+                  @if (app.contractId) {
+                    <a [routerLink]="['/contracts', app.contractId]" class="btn-secondary btn-sm"
+                      >Contrato</a
+                    >
+                  }
+                </td>
+              </tr>
+              @if (app.message) {
+                <tr>
+                  <td colspan="5" class="app-message">Mensaje: {{ app.message }}</td>
+                </tr>
+              }
+            } @empty {
+              <tr>
+                <td colspan="5" class="empty-state">No hay solicitudes pendientes.</td>
+              </tr>
+            }
+          </tbody>
+        </table>
+      </div>
+    </section>
+  }
+
+  @if (approveTarget) {
+    <div class="modal-backdrop" (click)="closeApprove()">
+      <div class="modal-card modal-card--wide" (click)="$event.stopPropagation()">
+        <h3 class="font-serif">Aprobar solicitud</h3>
+        <p>
+          {{ approveTarget.tenantName }} · {{ approveTarget.propertyAddress }}
+        </p>
+        <div class="approve-form">
+          <label>
+            Inicio
+            <input type="date" [(ngModel)]="startDate" class="filter-select" />
+          </label>
+          <label>
+            Duración (meses)
+            <input type="number" [(ngModel)]="durationMonths" min="1" class="filter-select" />
+          </label>
+          <label>
+            Renta mensual
+            <input type="number" [(ngModel)]="monthlyRentAmount" min="0" class="filter-select" />
+          </label>
+          <label>
+            Moneda
+            <input type="text" [(ngModel)]="monthlyRentCurrency" class="filter-select" />
+          </label>
+          <label>
+            Día de corte
+            <input type="number" [(ngModel)]="cutoffDay" min="1" max="28" class="filter-select" />
+          </label>
+          <label>
+            Depósito
+            <input type="number" [(ngModel)]="depositAmount" min="0" class="filter-select" />
+          </label>
+          <label>
+            Moneda depósito
+            <input type="text" [(ngModel)]="depositCurrency" class="filter-select" />
+          </label>
+        </div>
+        <div class="modal-actions">
+          <button type="button" class="btn-secondary" (click)="closeApprove()">Cancelar</button>
+          <button
+            type="button"
+            class="btn-primary"
+            [disabled]="processing"
+            (click)="confirmApprove()"
+          >
+            {{ processing ? 'Procesando...' : 'Aprobar y crear contrato' }}
+          </button>
+        </div>
+      </div>
+    </div>
+  }
+
+  @if (rejectTarget) {
+    <div class="modal-backdrop" (click)="closeReject()">
+      <div class="modal-card" (click)="$event.stopPropagation()">
+        <h3 class="font-serif">Rechazar solicitud</h3>
+        <textarea
+          [(ngModel)]="rejectReason"
+          rows="3"
+          maxlength="500"
+          placeholder="Motivo opcional..."
+          class="filter-select"
+          style="width: 100%"
+        ></textarea>
+        <div class="modal-actions">
+          <button type="button" class="btn-secondary" (click)="closeReject()">Cancelar</button>
+          <button
+            type="button"
+            class="btn-danger"
+            [disabled]="processing"
+            (click)="confirmReject()"
+          >
+            {{ processing ? 'Procesando...' : 'Rechazar' }}
+          </button>
+        </div>
+      </div>
+    </div>
+  }
+</div>

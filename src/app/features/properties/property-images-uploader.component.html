@@ -1,0 +1,39 @@
+<div class="uploader">
+  <label class="uploader-dropzone" [class.uploading]="uploading">
+    <input
+      type="file"
+      accept="image/jpeg,image/png,image/gif,image/webp,image/bmp"
+      [disabled]="uploading"
+      (change)="onFileSelected($event)"
+    />
+    <span class="uploader-label">
+      @if (uploading) {
+        Subiendo imagen...
+      } @else {
+        Haz clic para seleccionar una imagen (máx. 5 MB)
+      }
+    </span>
+  </label>
+
+  @if (errorMessage) {
+    <p class="form-error">{{ errorMessage }}</p>
+  }
+
+  @if (files.length > 0) {
+    <ul class="uploader-preview">
+      @for (file of files; track file.id) {
+        <li class="preview-item">
+          <img [src]="file.url" [alt]="file.filename" />
+          <div class="preview-meta">
+            <span class="preview-name">{{ file.filename }}</span>
+            <button type="button" class="btn-secondary btn-sm" (click)="removeFile(file)">
+              Quitar
+            </button>
+          </div>
+        </li>
+      }
+    </ul>
+  } @else {
+    <p class="uploader-hint muted">Aún no hay imágenes cargadas.</p>
+  }
+</div>

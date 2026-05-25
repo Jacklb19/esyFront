@@ -1,0 +1,124 @@
+<div class="portal-page">
+  <header class="portal-page__header">
+    <div>
+      <h1 class="font-serif">Payment History</h1>
+      @if (contractIdFilter) {
+        <p>Filtered by contract #{{ contractIdFilter }}.</p>
+      } @else {
+        <p>Track rent payments, status, and late fees.</p>
+      }
+    </div>
+    <div class="header-actions" style="display: flex; gap: 0.5rem">
+      @if (contractIdFilter) {
+        <button type="button" class="btn-secondary" (click)="clearContractFilter()">View all</button>
+        <a class="btn-secondary" [routerLink]="['/contracts', contractIdFilter]">View contract</a>
+      }
+      @if (showNewPaymentButton) {
+        <a class="btn-primary" [routerLink]="newPaymentLink" [queryParams]="newPaymentQueryParams">
+          + Record Payment
+        </a>
+      }
+    </div>
+  </header>
+
+  @if (errorMessage) {
+    <div class="alert alert-error">{{ errorMessage }}</div>
+  }
+
+  <section class="portal-filters">
+    <div class="portal-filters__row">
+      <div class="portal-filters__search">
+        <span class="portal-filters__search-icon" aria-hidden="true">⌕</span>
+        <input
+          type="search"
+          placeholder="Search month, contract or ID..."
+          [(ngModel)]="searchTerm"
+          (keyup.enter)="onSearch()"
+        />
+      </div>
+      <select [(ngModel)]="selectedStatus" (change)="onSearch()" class="filter-select">
+        @for (opt of statusOptions; track opt.value) {
+          <option [value]="opt.value">{{ opt.label }}</option>
+        }
+      </select>
+    </div>
+  </section>
+
+  @if (loading) {
+    <div class="loading-state">Loading payments...</div>
+  } @else {
+    <section class="portal-table-card">
+      <div class="table-responsive">
+        <table class="data-table">
+          <thead>
+            <tr>
+              <th>ID</th>
+              <th>Contract</th>
+              <th>Month</th>
+              <th>Amount</th>
+              <th>Payment date</th>
+              <th>Status</th>
+              <th>Late fee</th>
+              <th>Actions</th>
+            </tr>
+          </thead>
+          <tbody>
+            @for (payment of paginatedPayments; track payment.id) {
+              <tr>
+                <td>#{{ payment.id }}</td>
+                <td>#{{ payment.contractId }}</td>
+                <td>{{ payment.paymentMonth }}</td>
+                <td>{{ payment.amount | number }} {{ payment.currency }}</td>
+                <td>{{ payment.paymentDate }}</td>
+                <td>
+                  <span class="status-badge" [class]="getStatusClass(payment.status)">
+                    {{ payment.status }}
+                  </span>
+                </td>
+                <td>
+                  @if (payment.status === 'LATE') {
+                    {{ payment.lateFeeAmount | number }} {{ payment.lateFeeCurrency }}
+                  } @else {
+                    —
+                  }
+                </td>
+                <td class="actions-cell">
+                  <a class="btn-icon" [routerLink]="['/payments', payment.id]" title="View">
+                    <app-icon name="view" />
+                  </a>
+                </td>
+              </tr>
+            } @empty {
+              <tr>
+                <td colspan="8" class="empty-state">No payments found.</td>
+              </tr>
+            }
+          </tbody>
+        </table>
+      </div>
+      @if (filteredPayments.length > itemsPerPage) {
+        <div class="pagination">
+          <span class="pagination-info">Page {{ currentPage }} of {{ totalPages }}</span>
+          <div class="pagination-actions">
+            <button
+              type="button"
+              class="btn-secondary btn-sm"
+              (click)="previousPage()"
+              [disabled]="currentPage === 1"
+            >
+              Previous
+            </button>
+            <button
+              type="button"
+              class="btn-secondary btn-sm"
+              (click)="nextPage()"
+              [disabled]="currentPage >= totalPages"
+            >
+              Next
+            </button>
+          </div>
+        </div>
+      }
+    </section>
+  }
+</div>

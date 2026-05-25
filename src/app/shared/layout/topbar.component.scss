@@ -1,0 +1,31 @@
+.portal-topbar {
+  height: 62px;
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  padding: 0 2rem;
+  background: rgba(250, 245, 238, 0.8);
+  backdrop-filter: blur(6px);
+  border-bottom: 1px solid var(--esy-border-nav);
+  position: sticky;
+  top: 0;
+  z-index: 10;
+}
+
+.portal-topbar__spacer {
+  flex: 1;
+}
+
+.portal-topbar__actions {
+  display: flex;
+  gap: 1.5rem;
+}
+
+.portal-topbar__icon-btn {
+  border: none;
+  background: transparent;
+  font-size: 1.1rem;
+  cursor: pointer;
+  color: var(--esy-text-muted);
+  padding: 0.25rem;
+}

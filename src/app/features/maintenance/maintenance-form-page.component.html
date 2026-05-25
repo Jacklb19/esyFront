@@ -1,0 +1,69 @@
+<div class="portal-page">
+  <header class="portal-page__header">
+    <div>
+      <h1>Nueva solicitud</h1>
+      <p>Reporta un problema de mantenimiento en un contrato activo.</p>
+    </div>
+    <a routerLink="/maintenance" class="btn-secondary">Volver</a>
+  </header>
+
+  @if (errorMessage) {
+    <div class="alert alert-error">{{ errorMessage }}</div>
+  }
+
+  <form class="card form-card" (ngSubmit)="onSubmit()" #form="ngForm">
+    <div class="form-group">
+      <label for="contractId">Contrato</label>
+      <select
+        id="contractId"
+        name="contractId"
+        required
+        [(ngModel)]="contractId"
+        [disabled]="loadingContracts || saving"
+      >
+        <option [ngValue]="null">Selecciona un contrato</option>
+        @for (contract of contracts; track contract.id) {
+          <option [ngValue]="contract.id">{{ contractLabel(contract) }}</option>
+        }
+      </select>
+    </div>
+
+    <div class="form-group">
+      <label for="category">Categoría</label>
+      <select id="category" name="category" required [(ngModel)]="category" [disabled]="saving">
+        @for (cat of categories; track cat) {
+          <option [value]="cat">{{ cat }}</option>
+        }
+      </select>
+    </div>
+
+    <div class="form-group">
+      <label for="urgency">Urgencia</label>
+      <select id="urgency" name="urgency" required [(ngModel)]="urgency" [disabled]="saving">
+        @for (level of urgencies; track level) {
+          <option [value]="level">{{ level }}</option>
+        }
+      </select>
+    </div>
+
+    <div class="form-group">
+      <label for="description">Descripción</label>
+      <textarea
+        id="description"
+        name="description"
+        rows="5"
+        required
+        [(ngModel)]="description"
+        [disabled]="saving"
+        placeholder="Describe el problema con el mayor detalle posible."
+      ></textarea>
+    </div>
+
+    <div class="form-actions">
+      <a routerLink="/maintenance" class="btn-secondary">Cancelar</a>
+      <button class="btn-primary" type="submit" [disabled]="form.invalid || saving || loadingContracts">
+        {{ saving ? 'Guardando...' : 'Crear solicitud' }}
+      </button>
+    </div>
+  </form>
+</div>

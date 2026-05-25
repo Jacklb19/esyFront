@@ -1,0 +1,39 @@
+.marketplace-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+  gap: 1.25rem;
+  padding: 0 1.5rem 2rem;
+}
+
+.marketplace-card {
+  background: #fff;
+  border: 1px solid var(--esy-border-nav);
+  border-radius: var(--esy-radius-sm);
+  padding: 1.25rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+}
+
+.marketplace-card h3 {
+  margin: 0;
+  font-size: 1.1rem;
+}
+
+.marketplace-card__meta,
+.marketplace-card__rent {
+  margin: 0;
+  font-size: 0.875rem;
+  color: var(--esy-text-muted);
+}
+
+.marketplace-card__desc {
+  margin: 0;
+  font-size: 0.8125rem;
+  color: var(--esy-text-muted);
+  flex: 1;
+  display: -webkit-box;
+  -webkit-line-clamp: 3;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}

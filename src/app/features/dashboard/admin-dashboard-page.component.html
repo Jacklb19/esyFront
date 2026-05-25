@@ -1,0 +1,112 @@
+<div class="portal-page dashboard-page">
+  @if (loading) {
+    <div class="loading-state">Loading portfolio summary…</div>
+  } @else if (errorMessage) {
+    <div class="alert alert-error">{{ errorMessage }}</div>
+    <button type="button" class="btn-secondary" (click)="loadDashboard()">Retry</button>
+  } @else {
+    <header class="portal-page__header">
+      <h1 class="font-serif">Overview</h1>
+      <p>Welcome back. Here is your portfolio summary.</p>
+    </header>
+
+    <div class="stats-grid dashboard-stats">
+      <article class="stat-card">
+        <div class="stat-card__top">
+          <span class="stat-card__icon stat-card__icon--neutral" aria-hidden="true">⌂</span>
+          <span class="stat-card__pill stat-card__pill--neutral">+2 this month</span>
+        </div>
+        <div>
+          <p class="stat-label">Total Properties</p>
+          <h3 class="stat-value">{{ propertiesCount }}</h3>
+        </div>
+      </article>
+
+      <article class="stat-card">
+        <div class="stat-card__top">
+          <span class="stat-card__icon stat-card__icon--neutral" aria-hidden="true">☰</span>
+          <span class="stat-card__pill stat-card__pill--warn">{{ expiringContracts }} Expiring</span>
+        </div>
+        <div>
+          <p class="stat-label">Active Contracts</p>
+          <h3 class="stat-value">{{ activeContractsCount }}</h3>
+        </div>
+      </article>
+
+      <article class="stat-card">
+        <div class="stat-card__top">
+          <span class="stat-card__icon stat-card__icon--accent" aria-hidden="true">$</span>
+          <span class="stat-card__pill stat-card__pill--trend">{{ pendingPercent }}%</span>
+        </div>
+        <div>
+          <p class="stat-label">Pending Payments</p>
+          <h3 class="stat-value">{{ formatMoney(pendingPaymentsTotal) }}</h3>
+        </div>
+      </article>
+    </div>
+
+    <div class="dashboard-grid">
+      <section class="panel-card dashboard-activities">
+        <div class="panel-card__header">
+          <h3 class="font-serif">Recent Activities</h3>
+          <a routerLink="/payments" class="dashboard-link">View All</a>
+        </div>
+        @if (recentActivities.length === 0) {
+          <div class="empty-state">No recent activity yet.</div>
+        } @else {
+          <div class="table-responsive">
+            <table class="data-table">
+              <thead>
+                <tr>
+                  <th>Property / Tenant</th>
+                  <th>Activity</th>
+                  <th>Date</th>
+                  <th>Status</th>
+                </tr>
+              </thead>
+              <tbody>
+                @for (row of recentActivities; track row.sortKey) {
+                  <tr>
+                    <td>
+                      <strong>{{ row.property }}</strong>
+                      <div class="table-sub">{{ row.details }}</div>
+                    </td>
+                    <td>{{ row.activity }}</td>
+                    <td>{{ row.dateLabel }}</td>
+                    <td><span class="status-badge" [class]="row.statusClass">{{ row.status }}</span></td>
+                  </tr>
+                }
+              </tbody>
+            </table>
+          </div>
+        }
+      </section>
+
+      <aside class="dashboard-side">
+        <section class="panel-card dashboard-quick">
+          <h3 class="font-serif">Quick Actions</h3>
+          <a routerLink="/contracts/new" class="quick-action">
+            <span>Draft Contract</span>
+            <span aria-hidden="true">›</span>
+          </a>
+          <a routerLink="/payments/new" class="quick-action">
+            <span>Record Payment</span>
+            <span aria-hidden="true">›</span>
+          </a>
+          <a routerLink="/users/tenants" class="quick-action">
+            <span>Invite Tenant</span>
+            <span aria-hidden="true">›</span>
+          </a>
+        </section>
+
+        <section class="dashboard-featured">
+          <img [src]="assets.featuredProperty" alt="" />
+          <div class="dashboard-featured__overlay">
+            <p>Featured Property</p>
+            <h4 class="font-serif">The Oasis Penthouse</h4>
+          </div>
+        </section>
+      </aside>
+    </div>
+  }
+</div>

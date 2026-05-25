@@ -1,0 +1,33 @@
+<div class="file-uploader">
+  <div class="upload-area" (click)="fileInput.click()" (dragover)="onDragOver($event)" (drop)="onFileDrop($event)">
+    <p>Drag &amp; drop files here or click to upload</p>
+    <input type="file" #fileInput (change)="onFileSelected($event)" multiple style="display: none;">
+    <div class="upload-icon">
+      <!-- Upload icon -->
+      <svg width="24" height="24" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+        <path d="M12 4v13m0 -13 4 4m-8 0 4-4" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+        <path d="M12 16h.01" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+      </svg>
+    </div>
+  </div>
+  
+  <div class="file-list" *ngIf="files.length > 0">
+    <h4>Selected Files</h4>
+    <div class="file-item" *ngFor="let file of files">
+      <span class="file-name">{{ file.name }}</span>
+      <span class="file-size">{{ (file.size / 1024).toFixed(1) }} KB</span>
+      <button class="btn-icon remove-file" (click)="removeFile(file)" title="Remove">
+        <!-- Remove icon -->
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+          <path d="M18 6L6 18M6 6l12 12" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+        </svg>
+      </button>
+    </div>
+  </div>
+  
+  <div class="upload-btn" *ngIf="files.length > 0">
+    <button class="btn-primary" (click)="uploadFiles()">
+      Upload Files
+    </button>
+  </div>
+</div>

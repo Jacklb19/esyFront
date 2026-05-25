@@ -1,0 +1,95 @@
+<div class="portal-page tenant-dashboard">
+  @if (loading) {
+    <div class="loading-state">Loading your rental summary…</div>
+  } @else if (errorMessage) {
+    <div class="alert alert-error">{{ errorMessage }}</div>
+    <button type="button" class="btn-secondary" (click)="loadDashboard()">Retry</button>
+  } @else {
+    <div class="welcome-section">
+      <div class="welcome-text">
+        <h1 class="font-serif">Hola, {{ tenantName }}</h1>
+        <p>Resumen de tu arriendo en EsyRent.</p>
+      </div>
+      <div class="welcome-actions">
+        <a routerLink="/marketplace" class="btn-primary">Explorar propiedades</a>
+        @if (activeContract) {
+          <a [routerLink]="['/contracts', activeContract.id]" class="btn-secondary">Ver contrato</a>
+        }
+      </div>
+    </div>
+
+    @if (!activeContract) {
+      <div class="alert" style="margin: 0 1.5rem 1rem; background: #f5f0eb">
+        Aún no tienes un contrato activo.
+        <a routerLink="/marketplace">Busca una propiedad</a> y envía una solicitud de arriendo.
+        @if (pendingApplicationsCount > 0) {
+          Tienes {{ pendingApplicationsCount }} solicitud(es) pendiente(s).
+          <a routerLink="/my-applications">Ver mis solicitudes</a>
+        }
+      </div>
+    }
+
+    <div class="stats-grid">
+      <article class="stat-card">
+        <p class="stat-label">Solicitudes pendientes</p>
+        <h3 class="stat-value">{{ pendingApplicationsCount }}</h3>
+      </article>
+      <article class="stat-card">
+        <p class="stat-label">Maintenance requests</p>
+        <h3 class="stat-value">{{ maintenanceRequestsCount }}</h3>
+      </article>
+      <article class="stat-card">
+        <p class="stat-label">Upcoming payments</p>
+        <h3 class="stat-value">{{ upcomingPayments.length }}</h3>
+      </article>
+    </div>
+
+    <div class="dashboard-grid">
+      <section class="panel-card dashboard-card">
+        <h3 class="font-serif">Active contract</h3>
+        @if (!activeContract) {
+          <div class="empty-state">You do not have an active contract.</div>
+        } @else {
+          <div class="contract-info">
+            <h4>{{ activeContract.propertyAddress ?? 'Property #' + activeContract.propertyId }}</h4>
+            <p class="property-address">{{ activeContract.tenantName }}</p>
+            <div class="contract-details">
+              <div>
+                <span class="detail-label">Contract ends</span>
+                <span class="detail-value">{{ formatDate(activeContract.endDate) }}</span>
+              </div>
+              <div>
+                <span class="detail-label">Monthly rent</span>
+                <span class="detail-value">{{
+                  formatMoney(activeContract.monthlyRentAmount, activeContract.monthlyRentCurrency)
+                }}</span>
+              </div>
+            </div>
+          </div>
+        }
+      </section>
+
+      <section class="panel-card dashboard-card">
+        <h3 class="font-serif">Upcoming payments</h3>
+        @if (upcomingPayments.length === 0) {
+          <div class="empty-state">No pending payments.</div>
+        } @else {
+          <div class="payments-list">
+            @for (payment of upcomingPayments; track payment.id) {
+              <div class="payment-item">
+                <div class="payment-info">
+                  <span class="payment-month">{{ formatPaymentMonth(payment.paymentMonth) }}</span>
+                  <span class="payment-amount">{{ formatMoney(payment.amount, payment.currency) }}</span>
+                </div>
+                <span class="status-badge" [class]="paymentStatusClass(payment.status)">
+                  {{ paymentStatusLabel(payment.status) }}
+                </span>
+              </div>
+            }
+          </div>
+        }
+        <a routerLink="/payments" class="btn-secondary payments-link">View all payments</a>
+      </section>
+    </div>
+  }
+</div>

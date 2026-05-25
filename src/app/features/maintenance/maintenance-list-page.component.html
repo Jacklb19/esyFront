@@ -1,0 +1,117 @@
+<div class="portal-page">
+  <header class="portal-page__header">
+    <div>
+      <h1 class="font-serif">Maintenance Requests</h1>
+      <p>Track and advance service requests by contract.</p>
+    </div>
+    @if (showNewButton) {
+      <a routerLink="/maintenance/new" class="btn-primary">+ New Request</a>
+    }
+  </header>
+
+  @if (errorMessage) {
+    <div class="alert alert-error">{{ errorMessage }}</div>
+  }
+  @if (successMessage) {
+    <div class="alert alert-success">{{ successMessage }}</div>
+  }
+
+  <section class="portal-filters">
+    <div class="portal-filters__row">
+      <div class="portal-filters__search">
+        <span class="portal-filters__search-icon" aria-hidden="true">⌕</span>
+        <input
+          type="search"
+          placeholder="Search description, ID or contract..."
+          [(ngModel)]="searchTerm"
+          (ngModelChange)="onFilterChange()"
+        />
+      </div>
+      <select [(ngModel)]="selectedContractId" (ngModelChange)="onContractFilterChange()" class="filter-select">
+        <option value="">All contracts</option>
+        @for (contract of contracts; track contract.id) {
+          <option [ngValue]="contract.id">{{ contractLabel(contract.id) }}</option>
+        }
+      </select>
+      <select [(ngModel)]="selectedStatus" (ngModelChange)="onFilterChange()" class="filter-select">
+        <option value="">All statuses</option>
+        @for (status of statusOptions; track status) {
+          <option [value]="status">{{ status }}</option>
+        }
+      </select>
+      <select [(ngModel)]="selectedUrgency" (ngModelChange)="onFilterChange()" class="filter-select">
+        <option value="">All urgency</option>
+        @for (urgency of urgencyOptions; track urgency) {
+          <option [value]="urgency">{{ urgency }}</option>
+        }
+      </select>
+    </div>
+  </section>
+
+  @if (loading) {
+    <div class="loading-state">Loading requests...</div>
+  } @else {
+    <section class="portal-table-card">
+      <div class="table-responsive">
+        <table class="data-table">
+          <thead>
+            <tr>
+              <th>ID</th>
+              <th>Contract</th>
+              <th>Description</th>
+              <th>Category</th>
+              <th>Urgency</th>
+              <th>Status</th>
+              <th>Opened</th>
+              <th>Actions</th>
+            </tr>
+          </thead>
+          <tbody>
+            @for (item of filtered; track item.id) {
+              <tr>
+                <td>#{{ item.id }}</td>
+                <td>{{ contractLabel(item.contractId) }}</td>
+                <td>{{ item.description }}</td>
+                <td><span class="type-pill">{{ item.category }}</span></td>
+                <td>
+                  <span class="status-badge" [class]="urgencyBadgeClass(item.urgency)">{{
+                    urgencyLabelText(item.urgency)
+                  }}</span>
+                </td>
+                <td>
+                  <span class="status-badge" [class]="statusClass(item.status)">{{
+                    statusLabel(item.status)
+                  }}</span>
+                </td>
+                <td>{{ item.openedAt | dateCo }}</td>
+                <td class="actions-cell">
+                  <button type="button" class="btn-icon" (click)="viewDetail(item)" title="View">
+                    <app-icon name="view" />
+                  </button>
+                  @if (canAdvance && item.status !== 'CLOSED') {
+                    <button type="button" class="btn-primary btn-sm" (click)="openAdvanceDialog(item)">
+                      Advance
+                    </button>
+                  }
+                </td>
+              </tr>
+            } @empty {
+              <tr>
+                <td colspan="8" class="empty-state">No maintenance requests.</td>
+              </tr>
+            }
+          </tbody>
+        </table>
+      </div>
+    </section>
+  }
+</div>
+
+@if (advanceTarget) {
+  <app-maintenance-advance-dialog
+    [maintenance]="advanceTarget"
+    [loading]="advancing"
+    (confirmed)="confirmAdvance()"
+    (cancelled)="closeAdvanceDialog()"
+  />
+}

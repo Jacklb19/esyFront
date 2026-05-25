@@ -1,0 +1,19 @@
+<div class="dialog-backdrop" (click)="cancelled.emit()">
+  <div class="dialog card" role="dialog" (click)="$event.stopPropagation()">
+    <h2>Avanzar solicitud</h2>
+    <p>
+      ¿Confirmas avanzar la solicitud <strong>#{{ maintenance.id }}</strong> de
+      <strong>{{ maintenance.status }}</strong> a
+      <strong>{{ nextStatusLabel(maintenance.status) }}</strong>?
+    </p>
+    <p class="dialog-meta">{{ maintenance.description }}</p>
+    <div class="dialog-actions">
+      <button type="button" class="btn-secondary" [disabled]="loading" (click)="cancelled.emit()">
+        Cancelar
+      </button>
+      <button type="button" class="btn-primary" [disabled]="loading" (click)="confirmed.emit()">
+        {{ loading ? 'Procesando...' : 'Confirmar' }}
+      </button>
+    </div>
+  </div>
+</div>

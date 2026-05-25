@@ -1,0 +1,70 @@
+<div class="portal-page">
+  <header class="portal-page__header">
+    <div>
+      <h1 class="font-serif">Profile & Settings</h1>
+      <p>Update your contact information.</p>
+    </div>
+  </header>
+
+  @if (errorMessage) {
+    <div class="alert alert-error" role="alert">{{ errorMessage }}</div>
+  }
+  @if (successMessage) {
+    <div class="alert alert-success" role="status">{{ successMessage }}</div>
+  }
+
+  @if (loading) {
+    <div class="loading-state">Loading profile...</div>
+  } @else {
+    <form class="panel-card form-page" [formGroup]="form" (ngSubmit)="onSubmit()" novalidate>
+      <h3 class="form-section-title font-serif">Account details</h3>
+
+      <div class="form-group">
+        <label for="role">Role</label>
+        <input id="role" type="text" formControlName="role" />
+      </div>
+
+      <div class="form-group">
+        <label for="fullName">Full name</label>
+        <input
+          id="fullName"
+          type="text"
+          formControlName="fullName"
+          [maxlength]="120"
+          [attr.disabled]="saving ? true : null"
+        />
+        <app-field-error [control]="form.controls.fullName" />
+      </div>
+
+      <div class="form-group">
+        <label for="email">Email</label>
+        <input
+          id="email"
+          type="email"
+          formControlName="email"
+          maxlength="254"
+          [attr.disabled]="saving ? true : null"
+        />
+        <app-field-error [control]="form.controls.email" />
+      </div>
+
+      <div class="form-group">
+        <label for="phone">Phone</label>
+        <input
+          id="phone"
+          type="tel"
+          formControlName="phone"
+          maxlength="20"
+          [attr.disabled]="saving ? true : null"
+        />
+        <app-field-error [control]="form.controls.phone" />
+      </div>
+
+      <div class="form-actions">
+        <button class="btn-primary" type="submit" [disabled]="form.invalid || saving">
+          {{ saving ? 'Saving...' : 'Save changes' }}
+        </button>
+      </div>
+    </form>
+  }
+</div>

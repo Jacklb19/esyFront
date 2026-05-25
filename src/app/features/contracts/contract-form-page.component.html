@@ -1,0 +1,175 @@
+<div class="portal-page">
+  <header class="portal-page__header">
+    <div>
+      <a routerLink="/contracts" class="back-link">← Contratos</a>
+      <h1>Nuevo contrato</h1>
+      <p>Registra un contrato de arrendamiento.</p>
+    </div>
+  </header>
+
+  @if (errorMessage) {
+    <div class="alert alert-error">{{ errorMessage }}</div>
+  }
+
+  @if (loadingRefs) {
+    <div class="loading-state">Cargando propiedades e inquilinos...</div>
+  } @else {
+    <form class="card form-card" #contractForm="ngForm" (ngSubmit)="onSubmit(contractForm)" novalidate>
+      <div class="form-grid">
+        <div class="form-group">
+          <label for="propertyId">Propiedad</label>
+          <select
+            id="propertyId"
+            name="propertyId"
+            required
+            [(ngModel)]="propertyId"
+            #propertyIdCtrl="ngModel"
+            (ngModelChange)="onPropertyChange()"
+          >
+            <option [ngValue]="0" disabled>Selecciona una propiedad</option>
+            @for (property of properties; track property.id) {
+              <option [ngValue]="property.id">{{ property.address }} ({{ property.status }})</option>
+            }
+          </select>
+          @if (propertyIdCtrl.invalid && propertyIdCtrl.touched) {
+            <span class="form-error">La propiedad es obligatoria.</span>
+          }
+        </div>
+
+        <div class="form-group">
+          <label for="tenantId">Inquilino</label>
+          <select
+            id="tenantId"
+            name="tenantId"
+            required
+            [(ngModel)]="tenantId"
+            #tenantIdCtrl="ngModel"
+          >
+            <option [ngValue]="0" disabled>Selecciona un inquilino</option>
+            @for (tenant of tenants; track tenant.id) {
+              <option [ngValue]="tenant.id">{{ tenant.fullName }} — {{ tenant.email }}</option>
+            }
+          </select>
+          @if (tenantIdCtrl.invalid && tenantIdCtrl.touched) {
+            <span class="form-error">El inquilino es obligatorio.</span>
+          }
+        </div>
+
+        <div class="form-group">
+          <label for="startDate">Fecha de inicio</label>
+          <input
+            id="startDate"
+            name="startDate"
+            type="date"
+            required
+            [(ngModel)]="startDate"
+            #startDateCtrl="ngModel"
+          />
+          @if (startDateCtrl.invalid && startDateCtrl.touched) {
+            <span class="form-error">La fecha de inicio es obligatoria.</span>
+          }
+        </div>
+
+        <div class="form-group">
+          <label for="endDate">Fecha de fin</label>
+          <input
+            id="endDate"
+            name="endDate"
+            type="date"
+            required
+            [(ngModel)]="endDate"
+            #endDateCtrl="ngModel"
+          />
+          @if (dateRangeInvalid) {
+            <span class="form-error">La fecha de fin debe ser posterior a la de inicio.</span>
+          } @else if (endDateCtrl.invalid && endDateCtrl.touched) {
+            <span class="form-error">La fecha de fin es obligatoria.</span>
+          }
+        </div>
+
+        <div class="form-group">
+          <label>Duración calculada</label>
+          <input type="text" [value]="durationMonths + ' meses'" readonly />
+        </div>
+
+        <div class="form-group">
+          <label for="monthlyRentAmount">Renta mensual</label>
+          <input
+            id="monthlyRentAmount"
+            name="monthlyRentAmount"
+            type="number"
+            required
+            min="1"
+            [(ngModel)]="monthlyRentAmount"
+            #rentCtrl="ngModel"
+          />
+          @if (rentCtrl.invalid && rentCtrl.touched) {
+            <span class="form-error">Ingresa un monto válido mayor a 0.</span>
+          }
+        </div>
+
+        <div class="form-group">
+          <label for="monthlyRentCurrency">Moneda renta</label>
+          <select id="monthlyRentCurrency" name="monthlyRentCurrency" required [(ngModel)]="monthlyRentCurrency">
+            <option value="COP">COP</option>
+            <option value="USD">USD</option>
+            <option value="EUR">EUR</option>
+          </select>
+        </div>
+
+        <div class="form-group">
+          <label for="cutoffDay">Día de corte (1–28)</label>
+          <input
+            id="cutoffDay"
+            name="cutoffDay"
+            type="number"
+            required
+            min="1"
+            max="28"
+            [(ngModel)]="cutoffDay"
+            #cutoffCtrl="ngModel"
+          />
+          @if (cutoffCtrl.invalid && cutoffCtrl.touched) {
+            <span class="form-error">El día de corte debe estar entre 1 y 28.</span>
+          }
+        </div>
+
+        <div class="form-group">
+          <label for="depositAmount">Depósito</label>
+          <input
+            id="depositAmount"
+            name="depositAmount"
+            type="number"
+            required
+            min="0"
+            [(ngModel)]="depositAmount"
+            #depositCtrl="ngModel"
+          />
+          @if (depositCtrl.invalid && depositCtrl.touched) {
+            <span class="form-error">Ingresa un depósito válido.</span>
+          }
+        </div>
+
+        <div class="form-group">
+          <label for="depositCurrency">Moneda depósito</label>
+          <select id="depositCurrency" name="depositCurrency" required [(ngModel)]="depositCurrency">
+            <option value="COP">COP</option>
+            <option value="USD">USD</option>
+            <option value="EUR">EUR</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="form-actions">
+        <button type="button" class="btn-secondary" (click)="onCancel()">Cancelar</button>
+        <button
+          type="submit"
+          class="btn-primary"
+          [disabled]="contractForm.invalid || loading || dateRangeInvalid || durationMonths < 1"
+        >
+          {{ loading ? 'Guardando...' : 'Crear contrato' }}
+        </button>
+      </div>
+    </form>
+  }
+</div>
