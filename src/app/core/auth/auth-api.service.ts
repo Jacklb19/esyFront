@@ -60,6 +60,14 @@ export class AuthApiService {
     this.authState.clearCurrentUser();
   }
 
+  forgotPassword(email: string): Observable<void> {
+    return this.http.post<void>(`${this.baseUrl}/forgot-password`, { email });
+  }
+
+  resetPassword(payload: any): Observable<void> {
+    return this.http.post<void>(`${this.baseUrl}/reset-password`, payload);
+  }
+
   persistSession(tokens: AuthTokens, user: User): void {
     this.tokenStorage.saveAccessToken(tokens.accessToken);
     this.tokenStorage.saveRefreshToken(tokens.refreshToken);

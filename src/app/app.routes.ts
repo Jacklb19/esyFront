@@ -19,6 +19,18 @@ export const routes: Routes = [
     canActivate: [guestGuard]
   },
   {
+    path: 'forgot-password',
+    loadComponent: () =>
+      import('./features/auth/forgot-password-page.component').then((m) => m.ForgotPasswordPageComponent),
+    canActivate: [guestGuard]
+  },
+  {
+    path: 'reset-password',
+    loadComponent: () =>
+      import('./features/auth/reset-password-page.component').then((m) => m.ResetPasswordPageComponent),
+    canActivate: [guestGuard]
+  },
+  {
     path: '',
     component: AppShellComponent,
     canActivate: [authGuard],
